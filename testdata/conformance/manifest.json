@@ -930,5 +930,265 @@
    "GW001"
   ],
   "note": "a closure that assigns nil to a captured bound local, the loop init and the if init bind, an inner := of the same name shadows the binding"
+ },
+ {
+  "id": "ST-SW-01",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001",
+   "GN002"
+  ],
+  "note": "return, assignment and declaration in a switch case body"
+ },
+ {
+  "id": "ST-SW-02",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "the init of a switch, and a switch with no tag"
+ },
+ {
+  "id": "ST-SW-03",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN002"
+  ],
+  "note": "rule C2 in a switch case: a bare return with a named !T result"
+ },
+ {
+  "id": "ST-SW-04",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [],
+  "note": "correct code in a switch is accepted; a case-local := shadows the outer !x"
+ },
+ {
+  "id": "ST-SW-05",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "each case clause is its own scope: a local bound in one clause, an ordinary local of the same name in the next"
+ },
+ {
+  "id": "ST-TS-01",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "type switch: the case body, the init, and the bound variable is ordinary"
+ },
+ {
+  "id": "ST-SEL-01",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001",
+   "GN002"
+  ],
+  "note": "select: the communication assignment and the case body"
+ },
+ {
+  "id": "ST-SEL-02",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "select nested in for, and correct code in a select is accepted"
+ },
+ {
+  "id": "ST-LAB-01",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "labeled statements: a labeled for and a labeled switch"
+ },
+ {
+  "id": "ST-BIND-01",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "a local bound by Part B, written in a switch and in a select"
+ },
+ {
+  "id": "CK-01",
+  "rfc": "Statement coverage, section 4",
+  "kind": "check",
+  "status": "pending-PR2",
+  "site": "internal/checker: checkAssignStmt (comma-ok)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "comma-ok assignment into a ! local: map index, receive, type assertion"
+ },
+ {
+  "id": "CK-02",
+  "rfc": "Statement coverage, section 4",
+  "kind": "check",
+  "status": "pending-PR2",
+  "site": "internal/checker: checkAssignStmt (comma-ok)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "comma-ok assignment into a ! field, and in a select"
+ },
+ {
+  "id": "CK-03",
+  "rfc": "Statement coverage, section 4",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: checkAssignStmt (comma-ok)",
+  "diagnostics": [],
+  "note": "comma-ok forms that stay accepted: a new variable, an ordinary place, a non-nilable kind"
+ },
+ {
+  "id": "CK-04",
+  "rfc": "Statement coverage, section 4",
+  "kind": "check",
+  "status": "pending-PR2",
+  "site": "internal/checker: checkAssignStmt (comma-ok)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "comma-ok into a local bound by Part B carries the hint"
+ },
+ {
+  "id": "RA-01",
+  "rfc": "Statement coverage, section 5",
+  "kind": "check",
+  "status": "pending-PR2",
+  "site": "internal/checker: checkStmt, RangeStmt with = (range assignment)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "range assignment into a ! local, a ! field, and a bound local"
+ },
+ {
+  "id": "RA-02",
+  "rfc": "Statement coverage, section 5",
+  "kind": "check",
+  "status": "pending-PR2",
+  "site": "internal/checker: checkStmt, RangeStmt with = (range assignment)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "range assignment from []!*T is still GN001: an element read is not a source (E7)"
+ },
+ {
+  "id": "RA-03",
+  "rfc": "Statement coverage, section 5",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: checkStmt, RangeStmt with = (range assignment)",
+  "diagnostics": [],
+  "note": "range assignments that stay accepted: ordinary places, a non-nilable kind, :="
+ },
+ {
+  "id": "ST-SCOPE-01",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "an if init declares in the if statement only: the outer !x keeps its contract after it"
+ },
+ {
+  "id": "ST-SCOPE-02",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "a for init declares in the for statement only"
+ },
+ {
+  "id": "ST-SCOPE-03",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "a switch init declares in the switch statement: seen by every clause, not after"
+ },
+ {
+  "id": "ST-SCOPE-04",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "a select clause declares in that clause only"
+ },
+ {
+  "id": "ST-SCOPE-05",
+  "rfc": "Statement coverage, section 3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: checkStmt (statement coverage)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "the variable of a type switch is ordinary in each clause and not seen after the statement"
+ },
+ {
+  "id": "CK-05",
+  "rfc": "Statement coverage, section 4",
+  "kind": "check",
+  "status": "pending-PR2",
+  "site": "internal/checker: checkAssignStmt (comma-ok)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "comma-ok into a !I place: an ordinary interface value is GN001 (D3b), a concrete value is accepted (D3a)"
+ },
+ {
+  "id": "RA-04",
+  "rfc": "Statement coverage, section 5",
+  "kind": "check",
+  "status": "pending-PR2",
+  "site": "internal/checker: checkStmt, RangeStmt with = (range assignment)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "range assignment into a !I place: an ordinary interface value is GN001 (D3b), a concrete value is accepted (D3a)"
  }
 ]
