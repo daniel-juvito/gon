@@ -15,8 +15,8 @@ They are read by `internal/conformance`.
   `check` source must be valid Go once its `!` are stripped.
 - `statements.txtar` holds the `check` fixtures of `docs/rfc-statement-coverage.md`
   (accepted 2026-12-12): `ST-*` for S1 and its scope rules, `CK-*` for comma-ok
-  assignments (S2) and `RA-*` for `range` assignments (S3). Its pending entries are
-  `pending-PR1` (S1) and `pending-PR2` (S2 and S3).
+  assignments (S2) and `RA-*` for `range` assignments (S3). All are enabled
+  (S1 in #113, S2 and S3 in #114).
 - The token-class table is in `internal/conformance/tokenclass_test.go`.
 - `pending-allowlist.txt` lists the entries whose status is `pending-PR…`. A test
   keeps it equal to the manifest, and a second test requires every pending entry

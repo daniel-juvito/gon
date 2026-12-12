@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+**Possibly breaking, by design (R1), shipped solo.** `docs/rfc-statement-coverage.md` (accepted 2026-12-12), S1, S2 and S3 as one change (the owner's Q1). No new rule: the rules that already exist (GN001 for `nil` and for an ordinary flow into a `!` place, GN002, C1, C2, the binding of Part B) now reach statements that the checker did not visit.
+
+- **S1: every statement is checked.** Assignments, declarations and `return` statements inside a `switch`, a type `switch`, a `select` clause (its communication included) and a labeled statement are checked as they are anywhere else: `return nil` in a `switch` case of a `!T` function is GN001, as it is in an `if`.
+- **Scopes follow Go.** The init of an `if`, a `for` and a `switch` belongs to that statement, and each clause of a `switch` or `select` is a scope of its own. The variable of a type `switch` is an ordinary variable in each clause, not a non-nil source. The init of an `if` or a `for` no longer leaks into the enclosing scope (the owner's Q5): a GN001 that used to land on a later use of a local of the same name now lands on the assignment that breaks the contract, and a false GW001 goes away.
+- **S2: comma-ok.** In `v, ok = m[k]`, `v, ok = <-ch` and `v, ok = i.(T)` (not a call), `v` receives an ordinary value: into a `!` variable, a `!` field or a local bound by Part B it is GN001.
+- **S3: `range` assignments.** In `for k, v = range x` (token `=`), `k` and `v` receive ordinary values (E7): into a `!` place it is GN001. A `range` from `[]!*T` into a `!*T` place is GN001 too (the owner's Q4).
+- **`!I` places** follow D3a and D3b in S2 and S3: a concrete value is accepted, an ordinary interface value is GN001 (the owner's Q2).
+- **The hint of Part B.** A GN001 from S2 or S3 on a bound local carries the hint (`x was bound non-nil by its initialiser at L:C: ...`), so `gon convert` rewrites the local and its gate accepts the rewrite.
+- **What a build sees.** Code that wrote nil or an ordinary value into a `!` place inside one of these statements, or through a comma-ok or `range =` assignment, now fails `gon check`, `gon vet`, `gon transpile` and `gon build`. For a bound local, **run `gon convert ./...`**; otherwise write `(!T)(x)` where the value is known to be non-nil, or drop the `!`.
+- **Measured against v1.26.0** (every `.gon` file and package directory): `gon` (61 files), `gon-examples` (27) and `gon-vscode` (12) give the same diagnostics. Users outside the three repositories are not measured.
+- **Limits.** A tuple assignment from a call (`x, err = f()`) into a bound local is still GN001 without the hint (the owner's Q3). An element on the left of a comma-ok or as a `range` target (`a[i], ok = <-ch`, `for _, m[k] = range xs`) is not a place for S2 or S3; it stays as row 2.2 of `docs/nilability-backdoors.md` has it.
+
 ## [1.26.0] — 2026-11-28
 
 **Possibly breaking, by design (R1), shipped solo.** Release B of `docs/rfc-part-b-binding-and-convert.md` (accepted 2026-11-27): the binding of Part B, the rule whose migration tool, `gon convert`, shipped in 1.25.0.

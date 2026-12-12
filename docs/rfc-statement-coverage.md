@@ -1,6 +1,6 @@
 # RFC: Checking every statement (`switch`, `select`, labeled statements, comma-ok and `range` assignments)
 
-**Status: ACCEPTED as a design decision (2026-12-12), with the owner's five answers in §10.** Proposed and revised the same day. Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's.
+**Status: ACCEPTED as a design decision (2026-12-12), with the owner's five answers in §10.** Proposed and revised the same day. Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **S1 is IMPLEMENTED (PR #113); S2 and S3 are IMPLEMENTED (PR #114); not released.**
 **Changes no rule.** It states the scope rules the checker must follow for statements with an init and for clauses (§3.1), and applies rules that already exist (GN001 for `nil` and for an ordinary flow into a `!` place (A2); GN002 for a bare `var x !T` and for a bare `return` under C2; C1; the binding of Part B) to statements that the checker does not visit today.
 **Related:** `docs/nilability-backdoors.md` (the register, re-checked on v1.26.0 on 2026-12-12), `docs/backlog.md`.
 **Measured against:** gon v1.26.0 (`main` 9b6e0bf), `gon-examples@6b376b0`, `gon-vscode@ac32a28`.
@@ -124,9 +124,17 @@ The owner decided each question as proposed.
 4. **RA-02.** Decided: a `range` assignment from `[]!*T` into a `!*T` place is GN001, consistent with E7.
 5. **The `if` and `for` init scope.** §3.1 applies to the init of an `if` and a `for`, which v1.26.0 leaks into the enclosing scope. Fixing it moves where an existing GN001 lands (to the assignment that breaks the contract) and removes a false GW001; measured, it changes nothing in the 105 cases or the three repositories. Decided: correct it as part of S1, not as a separate change.
 
-**Next, under a separate go-ahead:** the 24 fixtures of §9 land in `testdata/conformance/` (21 pending, 3 enabled) before any change to the checker.
+**Done:** the 24 fixtures of §9 landed in `testdata/conformance/` (21 pending, 3 enabled) in #112, before any change to the checker.
 
 ## 11. Alternatives
 
 - **Document it as a limit.** Rejected by this draft: a `return nil` in a `switch` of a `!T` function is the core contract, not an edge of it, and `switch` is ordinary Go.
 - **Only S1.** It fixes the largest part. S2 and S3 would stay as silent paths in the register, and `gon convert` would keep rewriting locals for breakages the checker does not report.
+
+## 12. As implemented (PRs #112 to #114)
+
+- **Fixtures first (#112):** `testdata/conformance/statements.txtar`, 24 fixtures, 21 pending. #113 enabled the 14 of S1 and #114 the 7 of S2 and S3; the pending allowlist is empty again.
+- **S1 (#113)** is in `checkStmt` of `internal/checker/checker.gon`: an `if` and a `for` push a scope for their init; a labeled statement checks the statement it labels; `switch`, type `switch` and `select` have their own functions, with a scope for the statement and one for each clause. The variable of a type `switch` is defined in each clause as an ordinary variable. The `select` communication is checked as a statement in the scope of its clause.
+- **S2 and S3 (#114)** are in `internal/checker/statement_coverage.gon`: a comma-ok assignment (two on the left, one on the right, token `=`, not a call, a pair type) checks its first value; a `range` with token `=` checks its key and value against the types that `range` gives (slice, array, pointer to array, map, channel, string, integer, function). Both report as A2 does, with the hint of Part B for a bound local, and through D3a and D3b for a `!I` place. An element target is not a place for either.
+- **Measured against v1.26.0:** 0 differences in `gon`, `gon-examples` and `gon-vscode`; the 105 cases of the register re-check give the output of the measuring prototype of §7.
+- **Tests.** The fixtures above; `internal/checker/statement_coverage_test.go` (the type-switch variable, the hint in a clause and on S2 and S3, the init scope, element targets); the five shapes of §7 in `cmd/gon/convert_test.go`. Each mutation of §9 that compiles was run and caught.
