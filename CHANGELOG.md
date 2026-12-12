@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.27.0] — 2026-12-12
 
 **Possibly breaking, by design (R1), shipped solo.** `docs/rfc-statement-coverage.md` (accepted 2026-12-12), S1, S2 and S3 as one change (the owner's Q1). No new rule: the rules that already exist (GN001 for `nil` and for an ordinary flow into a `!` place, GN002, C1, C2, the binding of Part B) now reach statements that the checker did not visit.
 

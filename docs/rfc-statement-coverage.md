@@ -1,6 +1,6 @@
 # RFC: Checking every statement (`switch`, `select`, labeled statements, comma-ok and `range` assignments)
 
-**Status: ACCEPTED as a design decision (2026-12-12), with the owner's five answers in §10.** Proposed and revised the same day. Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **S1 is IMPLEMENTED (PR #113); S2 and S3 are IMPLEMENTED (PR #114); not released.**
+**Status: ACCEPTED as a design decision (2026-12-12), with the owner's five answers in §10.** Proposed and revised the same day. Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **S1 is IMPLEMENTED (PR #113); S2 and S3 are IMPLEMENTED (PR #114); RELEASED in v1.27.0 (2026-12-12).**
 **Changes no rule.** It states the scope rules the checker must follow for statements with an init and for clauses (§3.1), and applies rules that already exist (GN001 for `nil` and for an ordinary flow into a `!` place (A2); GN002 for a bare `var x !T` and for a bare `return` under C2; C1; the binding of Part B) to statements that the checker does not visit today.
 **Related:** `docs/nilability-backdoors.md` (the register, re-checked on v1.26.0 on 2026-12-12), `docs/backlog.md`.
 **Measured against:** gon v1.26.0 (`main` 9b6e0bf), `gon-examples@6b376b0`, `gon-vscode@ac32a28`.
