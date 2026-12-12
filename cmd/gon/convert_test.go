@@ -545,3 +545,32 @@ func TestDiagnosticsChange(t *testing.T) {
 		}
 	}
 }
+
+// Statement coverage (docs/rfc-statement-coverage.md): a bound local broken inside a
+// switch, a select or a switch init gets the GN001 with the hint, so gon convert
+// rewrites it and its gate accepts the rewrite.
+func TestConvertStatementCoverageShapes(t *testing.T) {
+	pre := "package main\n\ntype T struct{}\n\n"
+	for name, body := range map[string]string{
+		"switch body":          "func f(k int) {\n\tx := &T{}\n\tswitch k {\n\tcase 1:\n\t\tx = nil\n\t}\n\t_ = x\n}\n",
+		"select communication": "func f(ch chan *T) {\n\tx := &T{}\n\tselect {\n\tcase x = <-ch:\n\t}\n\t_ = x\n}\n",
+		"switch init":          "func f() {\n\tx := &T{}\n\tswitch x = nil; {\n\t}\n\t_ = x\n}\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			root := scModule(t, "1.21", map[string]string{"main.gon": pre + body + "\nfunc main() {}\n"})
+			chdir(t, root)
+			if exit, _, errOut := captureRun([]string{"check", "main.gon"}); exit != 1 || !strings.Contains(errOut, "bound non-nil by its initialiser") {
+				t.Fatalf("before: exit %d, stderr %q", exit, errOut)
+			}
+			if exit, _, errOut := captureRun([]string{"convert", "--write", "main.gon"}); exit != 0 {
+				t.Fatalf("convert: exit %d\n%s", exit, errOut)
+			}
+			if got := convRead(t, filepath.Join(root, "main.gon")); !strings.Contains(got, "x := (*T)(&T{})") {
+				t.Fatalf("not rewritten:\n%s", got)
+			}
+			if exit, _, errOut := captureRun([]string{"check", "main.gon"}); exit != 0 {
+				t.Fatalf("after: exit %d\n%s", exit, errOut)
+			}
+		})
+	}
+}
