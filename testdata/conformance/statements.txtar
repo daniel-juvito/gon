@@ -1,0 +1,521 @@
+Checker fixtures of docs/rfc-statement-coverage.md (accepted 2026-12-12, not implemented). The want part lists "LINE CODE"
+for every diagnostic that the checker must report (empty: none). Written from the RFC,
+sections 3 to 5; the wants were checked against a local measuring prototype.
+Pending entries: pending-PR1 is S1 (statement coverage and scopes), pending-PR2 is S2 and S3.
+
+-- ST-SW-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func ord() *T { return nil }
+func cond() bool { return false }
+
+func f(k int) !*T {
+	var x !*T = nn()
+	switch k {
+	case 1:
+		x = nil
+	case 2:
+		x = ord()
+	case 3:
+		var y !*T
+		_ = y
+	case 4:
+		return nil
+	default:
+		return ord()
+	}
+	return x
+}
+-- ST-SW-01/want --
+13 GN001
+15 GN001
+17 GN002
+20 GN001
+22 GN001
+-- ST-SW-02/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func cond() bool { return false }
+
+type S struct{ P !*T }
+
+func f() {
+	var x !*T = nn()
+	s := S{P: nn()}
+	switch x = nil; {
+	case cond():
+	}
+	switch s.P = nil; {
+	}
+	_, _ = x, s
+}
+-- ST-SW-02/want --
+13 GN001
+16 GN001
+-- ST-SW-03/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func cond() bool { return false }
+
+func f() (x !*T) {
+	switch {
+	case cond():
+		return
+	}
+	return nn()
+}
+-- ST-SW-03/want --
+11 GN002
+-- ST-SW-04/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func ord() *T { return nil }
+
+func f(k int) !*T {
+	var x !*T = nn()
+	switch k {
+	case 1:
+		x = nn()
+		return x
+	case 2:
+		x := ord()
+		x = nil
+		_ = x
+	case 3:
+		return &T{}
+	}
+	return nn()
+}
+-- ST-SW-04/want --
+-- ST-SW-05/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+func f(k int) {
+	switch k {
+	case 1:
+		y := &T{}
+		y = nil
+		_ = y
+	case 2:
+		y := ord()
+		y = nil
+		_ = y
+	}
+}
+-- ST-SW-05/want --
+11 GN001
+-- ST-TS-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func use(p !*T) {}
+
+func f(i any) !*T {
+	var x !*T = nn()
+	switch x = nil; v := i.(type) {
+	case *T:
+		use(v)
+		return v
+	case int:
+		x = nil
+		return nil
+	}
+	return x
+}
+-- ST-TS-01/want --
+10 GN001
+12 GN001
+13 GN001
+15 GN001
+16 GN001
+-- ST-SEL-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func f(ch chan *T, done chan int) !*T {
+	var x !*T = nn()
+	select {
+	case x = <-ch:
+	case <-done:
+		x = nil
+		var y !*T
+		_ = y
+		return nil
+	default:
+	}
+	return x
+}
+-- ST-SEL-01/want --
+10 GN001
+12 GN001
+13 GN002
+15 GN001
+-- ST-SEL-02/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func f(ch chan int) !*T {
+	for {
+		select {
+		case <-ch:
+			return nil
+		default:
+			return nn()
+		}
+	}
+}
+-- ST-SEL-02/want --
+11 GN001
+-- ST-LAB-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func f(k int) !*T {
+	var x !*T = nn()
+L:
+	for {
+		x = nil
+		break L
+	}
+M:
+	switch k {
+	case 1:
+		break M
+	default:
+		return nil
+	}
+	return x
+}
+-- ST-LAB-01/want --
+11 GN001
+19 GN001
+-- ST-BIND-01/src --
+package p
+
+type T struct{}
+
+func cond() bool { return false }
+
+func f(ch chan *T) {
+	x := &T{}
+	switch {
+	case cond():
+		x = nil
+	}
+	select {
+	case x = <-ch:
+	default:
+	}
+	_ = x
+}
+-- ST-BIND-01/want --
+11 GN001
+14 GN001
+-- CK-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func f(m map[string]*T, ch chan *T, i any) {
+	var x !*T = nn()
+	var ok bool
+	x, ok = m["k"]
+	x, ok = <-ch
+	x, ok = i.(*T)
+	_, _ = x, ok
+}
+-- CK-01/want --
+10 GN001
+11 GN001
+12 GN001
+-- CK-02/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+type S struct{ P !*T }
+
+func f(m map[string]*T, ch chan *T) {
+	s := S{P: nn()}
+	var x !*T = nn()
+	var ok bool
+	s.P, ok = m["k"]
+	select {
+	case x, ok = <-ch:
+	}
+	_, _, _ = s, x, ok
+}
+-- CK-02/want --
+13 GN001
+15 GN001
+-- CK-03/src --
+package p
+
+type T struct{}
+
+func f(m map[string]*T, n map[string]int) {
+	v, ok := m["k"]
+	var w *T
+	w, ok = m["k"]
+	var c int
+	c, ok = n["k"]
+	_, _, _, _ = v, w, ok, c
+}
+-- CK-03/want --
+-- CK-04/src --
+package p
+
+type T struct{}
+
+func f(m map[string]*T) {
+	x := &T{}
+	var ok bool
+	x, ok = m["k"]
+	_, _ = x, ok
+}
+-- CK-04/want --
+8 GN001
+-- RA-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+type S struct{ P !*T }
+
+func f(a []*T, m map[*T]*T) {
+	var x !*T = nn()
+	s := S{P: nn()}
+	y := &T{}
+	for _, x = range a {
+	}
+	for _, s.P = range a {
+	}
+	for y = range m {
+	}
+	_, _, _ = x, s, y
+}
+-- RA-01/want --
+13 GN001
+15 GN001
+17 GN001
+-- RA-02/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func f(a []!*T) {
+	var x !*T = nn()
+	for _, x = range a {
+	}
+	_ = x
+}
+-- RA-02/want --
+9 GN001
+-- RA-03/src --
+package p
+
+type T struct{}
+
+func f(a []*T) {
+	var p *T
+	var i int
+	for i, p = range a {
+	}
+	for _, q := range a {
+		q = nil
+		_ = q
+	}
+	_, _ = i, p
+}
+-- RA-03/want --
+-- ST-SCOPE-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func ord() *T { return nil }
+func use(p !*T) {}
+
+func f() {
+	var x !*T = nn()
+	if x := ord(); x != nil {
+	} else {
+		x = nil
+	}
+	x = nil
+	use(x)
+}
+-- ST-SCOPE-01/want --
+15 GN001
+-- ST-SCOPE-02/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func ord() *T { return nil }
+func use(p !*T) {}
+
+func f() {
+	var y !*T = nn()
+	for y := ord(); y != nil; y = nil {
+	}
+	y = nil
+	use(y)
+}
+-- ST-SCOPE-02/want --
+13 GN001
+-- ST-SCOPE-03/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func ord() *T { return nil }
+func use(p !*T) {}
+
+func f() {
+	var z !*T = nn()
+	switch z := ord(); {
+	case z != nil:
+		z = nil
+	default:
+		use(z)
+	}
+	z = nil
+	use(z)
+}
+-- ST-SCOPE-03/want --
+15 GN001
+17 GN001
+-- ST-SCOPE-04/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func use(p !*T) {}
+
+func f(ch chan *T, done chan int) {
+	v := nn()
+	select {
+	case v := <-ch:
+		v = nil
+		_ = v
+	case <-done:
+		v = nil
+	}
+	use(v)
+}
+-- ST-SCOPE-04/want --
+15 GN001
+-- ST-SCOPE-05/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func use(p !*T) {}
+
+func f(i any) {
+	var v !*T = nn()
+	switch v := i.(type) {
+	case *T:
+		use(v)
+	case int:
+		_ = v
+	}
+	v = nil
+	use(v)
+}
+-- ST-SCOPE-05/want --
+12 GN001
+16 GN001
+-- CK-05/src --
+package p
+
+type R interface{ M() }
+
+type Impl struct{}
+
+func (*Impl) M() {}
+
+type S struct{ F !R }
+
+func f(i any, m map[string]R, ch chan R) {
+	var x !R = &Impl{}
+	s := S{F: &Impl{}}
+	var ok bool
+	x, ok = i.(R)
+	x, ok = m["k"]
+	x, ok = <-ch
+	s.F, ok = m["k"]
+	x, ok = i.(*Impl)
+	_, _, _ = x, s, ok
+}
+-- CK-05/want --
+15 GN001
+16 GN001
+17 GN001
+18 GN001
+-- RA-04/src --
+package p
+
+type R interface{ M() }
+
+type Impl struct{}
+
+func (*Impl) M() {}
+
+type S struct{ F !R }
+
+func f(rs []R, ps []*Impl) {
+	var x !R = &Impl{}
+	s := S{F: &Impl{}}
+	for _, x = range rs {
+	}
+	for _, s.F = range rs {
+	}
+	for _, x = range ps {
+	}
+	_, _ = x, s
+}
+-- RA-04/want --
+14 GN001
+16 GN001
