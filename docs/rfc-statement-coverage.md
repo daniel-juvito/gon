@@ -49,7 +49,7 @@ None of the three is a new rule. Each makes a rule that already exists hold wher
 
 ### 3.1 Scopes and lifetimes
 
-The checker follows the Go specification ("Declarations and scope", "Blocks"): each `if`, `for`, `switch`, type `switch` and `select` statement is in its own implicit block, and each clause of a `switch`, type `switch` and `select` is an implicit block of its own. For the checker this means:
+The checker follows the Go specification ("Declarations and scope", "Blocks"): each `if`, `for` and `switch` statement (a type `switch` included) is considered to be in its own implicit block, and each clause in a `switch` or `select` statement acts as an implicit block. A `select` statement has no implicit block of its own; it declares nothing outside its clauses. For the checker this means:
 
 | Rule | Fixture |
 |---|---|
