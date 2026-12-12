@@ -1,7 +1,7 @@
-Checker fixtures of docs/rfc-statement-coverage.md (accepted 2026-12-12, not implemented). The want part lists "LINE CODE"
+Checker fixtures of docs/rfc-statement-coverage.md (accepted 2026-12-12, implemented in #113 and #114). The want part lists "LINE CODE"
 for every diagnostic that the checker must report (empty: none). Written from the RFC,
 sections 3 to 5; the wants were checked against a local measuring prototype.
-Pending entries: pending-PR1 is S1 (statement coverage and scopes), pending-PR2 is S2 and S3.
+All entries are enabled; they were pending-PR1 (S1, statement coverage and scopes) and pending-PR2 (S2 and S3).
 
 -- ST-SW-01/src --
 package p

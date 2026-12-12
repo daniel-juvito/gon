@@ -41,6 +41,6 @@ A note kept at the owner's request, not a decision or a schedule. The owner's wo
   conversion is the literal `nil`. Not breaking in intent (the code already violates the contract). Superseded by A2.
 - **`--strict`** and **GW007** (hint for `var x T = e`): undecided.
 - **Statement coverage** (found 2026-12-12 by re-checking the register on v1.26.0): inside a `switch`, a type `switch`, a `select` or a labeled statement, and in comma-ok and `range =` assignments, the
-  checker does not check assignments, declarations or `return` statements (`return nil` in a `switch` case of a `!T` function is silent). Written as `docs/rfc-statement-coverage.md`, **accepted as a design decision on 2026-12-12 with the owner's five answers (one R1 release with S1 to S3, `!I` places through D3a and D3b, the tuple-call hint out of scope, RA-02 accepted, the `if`/`for` init scope corrected in S1); not implemented**;
+  checker does not check assignments, declarations or `return` statements (`return nil` in a `switch` case of a `!T` function is silent). Written as `docs/rfc-statement-coverage.md`, **accepted as a design decision on 2026-12-12 with the owner's five answers (one R1 release with S1 to S3, `!I` places through D3a and D3b, the tuple-call hint out of scope, RA-02 accepted, the `if`/`for` init scope corrected in S1); implemented (S1 in #113, S2 and S3 in #114), not released**;
   measured 0 new diagnostics in `gon`, `gon-examples` and `gon-vscode`.
 - **RFC text**: no known stale figure left (the "2 and 2" and "10 and 4" markers were added in #82).

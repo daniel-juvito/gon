@@ -366,6 +366,7 @@ every such site. See [docs/rfc-part-b-binding-and-convert.md](docs/rfc-part-b-bi
 - A `!` on a method's parameter or result, written in the checked files, is enforced at its call sites (v1.11): matched by `go/types` object identity; a method value carries nothing
 - External packages via `.gna` + module-aware `go/packages`
 - Local, non-flow-sensitive checks only
+- Every statement (unreleased): `switch`, type `switch`, `select` and labeled statements are checked like any other, with Go's scopes for an init and a clause; a comma-ok or `range =` assignment into a `!` place is GN001
 - Annotated return positions as non-nil sources at immediate use sites (v1.1)
 - Field storage invariants: construction, mutation, selector (v1.2)
 - Local-struct construction completeness: `new(T)`, keyed/unkeyed, nested (v1.3)
