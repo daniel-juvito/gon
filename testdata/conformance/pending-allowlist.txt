@@ -2,10 +2,3 @@
 # this list and the manifest agree, so that an entry cannot disappear or change status
 # silently. An implementation PR moves its entries to "enabled" in the manifest and
 # deletes them here.
-CK-01 pending-PR2
-CK-02 pending-PR2
-CK-04 pending-PR2
-RA-01 pending-PR2
-RA-02 pending-PR2
-CK-05 pending-PR2
-RA-04 pending-PR2
