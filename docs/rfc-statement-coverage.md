@@ -1,6 +1,6 @@
 # RFC: Checking every statement (`switch`, `select`, labeled statements, comma-ok and `range` assignments)
 
-**Status: PROPOSED (2026-12-12), revised the same day after review of 6006a34. Not accepted.** Acceptance would be a design decision only. It would not approve an implementation, a merge or a release; each needs its own go-ahead, and the release number and date are the owner's.
+**Status: ACCEPTED as a design decision (2026-12-12), with the owner's five answers in §10.** Proposed and revised the same day. Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's.
 **Changes no rule.** It states the scope rules the checker must follow for statements with an init and for clauses (§3.1), and applies rules that already exist (GN001 for `nil` and for an ordinary flow into a `!` place (A2); GN002 for a bare `var x !T` and for a bare `return` under C2; C1; the binding of Part B) to statements that the checker does not visit today.
 **Related:** `docs/nilability-backdoors.md` (the register, re-checked on v1.26.0 on 2026-12-12), `docs/backlog.md`.
 **Measured against:** gon v1.26.0 (`main` 9b6e0bf), `gon-examples@6b376b0`, `gon-vscode@ac32a28`.
@@ -85,7 +85,7 @@ Every fixture in the table is written so that a scope that leaks, or one shared 
 
 **A consequence to accept or not (question Q4).** `for _, x = range a` with `a []!*T` and `x !*T` is GN001 (fixture RA-02), because E7 says that reading an element does not produce a non-nil source. The author writes `for _, e := range a { x = (!*T)(e) }`. This is E7 as locked, not a new strictness, but S3 is the first rule to meet it in a `range` assignment.
 
-**Not changed.** `for k, v := range x`; an ordinary place; a non-nilable kind (RA-03). The CHANGELOG 1.26.0 limit "a `range` assignment into a bound local is not reported" is closed. The other limit of that entry (a tuple assignment from a call into a bound local is GN001 without the hint) is not touched here (question Q3, proposed: out of scope).
+**Not changed.** `for k, v := range x`; an ordinary place; a non-nilable kind (RA-03). The CHANGELOG 1.26.0 limit "a `range` assignment into a bound local is not reported" is closed. The other limit of that entry (a tuple assignment from a call into a bound local is GN001 without the hint) is not touched here (question Q3, decided: out of scope).
 
 ## 6. What this RFC does not change
 
@@ -114,15 +114,17 @@ The change adds errors on code that passes today (a `return nil` in a `switch` o
 - **Mutation tests** that only count mutations that compile: share one scope across clauses (ST-SW-05, ST-SW-04 and ST-SCOPE-04 fail), drop the scope of an `if`, `for` or `switch` init (ST-SCOPE-01 to 03), let the type-switch variable outlive the statement (ST-SCOPE-05), skip the `select` communication (ST-SEL-01), treat `range =` as `range :=` (RA-01), drop the D3b check in S2 or S3 (CK-05, RA-04), drop the hint (the `gon convert` test).
 - **A differential run** over the three repositories: 0 new diagnostics expected.
 
-## 10. Questions for the owner
+## 10. Questions and the owner's decisions (2026-12-12)
 
-Each has a proposed answer from the review of 6006a34. The decision on each is the owner's.
+The owner decided each question as proposed.
 
-1. **One release or two?** Proposed: one release with S1, S2 and S3, which is one R1 change shipped alone (§8).
-2. **`!I` places in S2 and S3?** Proposed and drafted: include them through D3a and D3b, with no new rule (§4, §5, CK-05, RA-04).
-3. **The tuple-call hint** for `x, err = f()` into a bound local (a 1.26.0 limit). Proposed: out of scope for this RFC, kept as a separate limit.
-4. **RA-02.** Proposed: accept that a `range` assignment from `[]!*T` into a `!` place is GN001, as E7 is locked.
-5. **The `if` and `for` init scope (new in this revision).** §3.1 applies to the init of an `if` and a `for`, which v1.26.0 leaks into the enclosing scope. Fixing it moves where an existing GN001 lands (to the assignment that breaks the contract) and removes a false GW001; measured, it changes nothing in the 105 cases or the three repositories. Proposed: fix it in S1, so that every statement with an init follows the same rule. The other way is a separate fix, with ST-SCOPE-01 and ST-SCOPE-02 moved to it.
+1. **One release or two?** Decided: one release with S1, S2 and S3, shipped alone as one R1 change (§8).
+2. **`!I` places in S2 and S3?** Decided: include them through D3a and D3b, with no new rule (§4, §5, CK-05, RA-04).
+3. **The tuple-call hint** for `x, err = f()` into a bound local (a 1.26.0 limit). Decided: out of scope for this RFC; it stays a separate known limit.
+4. **RA-02.** Decided: a `range` assignment from `[]!*T` into a `!*T` place is GN001, consistent with E7.
+5. **The `if` and `for` init scope.** §3.1 applies to the init of an `if` and a `for`, which v1.26.0 leaks into the enclosing scope. Fixing it moves where an existing GN001 lands (to the assignment that breaks the contract) and removes a false GW001; measured, it changes nothing in the 105 cases or the three repositories. Decided: correct it as part of S1, not as a separate change.
+
+**Next, under a separate go-ahead:** the 24 fixtures of §9 land in `testdata/conformance/` (21 pending, 3 enabled) before any change to the checker.
 
 ## 11. Alternatives
 
