@@ -40,4 +40,7 @@ A note kept at the owner's request, not a decision or a schedule. The owner's wo
 - **The `(*int)(nil)` gap** (found 2026-11-22): `x = (*int)(nil)` into a `!*int` slot was only GW006 (**closed by A2: it is GN001**). Option B, no longer needed: GN001 when the operand of a
   conversion is the literal `nil`. Not breaking in intent (the code already violates the contract). Superseded by A2.
 - **`--strict`** and **GW007** (hint for `var x T = e`): undecided.
+- **Statement coverage** (found 2026-12-12 by re-checking the register on v1.26.0): inside a `switch`, a type `switch`, a `select` or a labeled statement, and in comma-ok and `range =` assignments, the
+  checker does not check assignments, declarations or `return` statements (`return nil` in a `switch` case of a `!T` function is silent). Written as `docs/rfc-statement-coverage.md`, **accepted as a design decision on 2026-12-12 with the owner's five answers (one R1 release with S1 to S3, `!I` places through D3a and D3b, the tuple-call hint out of scope, RA-02 accepted, the `if`/`for` init scope corrected in S1); not implemented**;
+  measured 0 new diagnostics in `gon`, `gon-examples` and `gon-vscode`.
 - **RFC text**: no known stale figure left (the "2 and 2" and "10 and 4" markers were added in #82).

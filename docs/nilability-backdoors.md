@@ -57,6 +57,12 @@ panic and `recover`, a callback that modifies a pointer or a container, shared g
 `!T` result is **not tracked as a `!` variable in the body at all** (`x = nil` and `x = ord()` are silent, not only a bare `return`), and `new([N]!*T`, a named array type and a struct field of an
 array of `!` are silent at their zero value.
 
+**Re-checked on v1.26.0 (2026-12-12), one file per case.** Every row of 2.2 that is still marked open is still silent. Points of §5 that were *not tested* and are silent too: a write through an alias passed as a
+parameter, a method receiver or a closure parameter; `copy` and `clear` on `[]!*T`; a write through `&a[0]` or `&s.P`; `append(s, ord())`; a function value from a variable or a field, and a parameter contract
+of a function value; an interface `M(*T)` implemented by `M(!*T)`, interface to interface, a pointer receiver, an embedded interface; a struct with a required `!` field at its zero value made by a receive
+from a closed channel, a map miss or `make([]S, n)`. A different kind of gap, not a path of 2.2: the checker does not look at assignments, declarations or `return` statements inside a `switch`, a type
+`switch`, a `select` or a labeled statement, nor at comma-ok and `range =` assignments, so `return nil` in a `switch` case of a `!T` function is silent. Fix: `docs/rfc-statement-coverage.md` (ACCEPTED as a design decision on 2026-12-12, not implemented).
+
 ## 3. The principle behind 2.2
 
 A non-nil contract is safe for a value that is only read: `!T` may flow into `T` (a subtype). It is not safe for a **place that can be written through an alias** (a slice, a map, the
