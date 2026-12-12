@@ -1,0 +1,283 @@
+Checker fixtures of docs/rfc-element-writes.md (accepted 2026-12-12, not implemented). The want part lists "LINE CODE"
+for every diagnostic that the checker must report (empty: none). Written from the RFC,
+sections 3 to 5; the wants were checked against a local measuring prototype.
+Entries marked pending-PR1 are red on main (v1.27.0) and turn green with the change.
+
+-- EW-IX-01/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+func f(s []!*T, i int) {
+	var p *T
+	s[i] = nil
+	s[i] = p
+	s[0] = ord()
+}
+-- EW-IX-01/want --
+9 GN001
+10 GN001
+11 GN001
+-- EW-IX-02/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+func f(m map[string]!*T, k string) {
+	var p *T
+	m[k] = nil
+	m[k] = p
+	m["x"] = ord()
+}
+-- EW-IX-02/want --
+9 GN001
+10 GN001
+11 GN001
+-- EW-IX-03/src --
+package p
+
+type T struct{}
+
+type List []!*T
+type Box struct{ items []!*T }
+
+func f(a [2]!*T, pa *[2]!*T, g [][]!*T, l List, b *Box) {
+	var p *T
+	a[0] = p
+	pa[0] = p
+	(*pa)[1] = p
+	g[0][0] = p
+	l[0] = p
+	b.items[0] = p
+	g[0] = nil
+}
+-- EW-IX-03/want --
+10 GN001
+11 GN001
+12 GN001
+13 GN001
+14 GN001
+15 GN001
+-- EW-AP-01/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+func nn() !*T { return &T{} }
+
+func f(s []!*T) []!*T {
+	var p *T
+	s = append(s, nil)
+	s = append(s, p)
+	s = append(s, nn(), ord())
+	return s
+}
+-- EW-AP-01/want --
+10 GN001
+11 GN001
+12 GN001
+-- EW-SRC-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func f(s []!*T, m map[string]!*T, p *T) {
+	var q !*T = nn()
+	r := &T{}
+	s[0] = q
+	s[0] = nn()
+	s[0] = &T{}
+	s[0] = (!*T)(p)
+	s[0] = r
+	m["k"] = q
+	s = append(s, q, nn(), &T{}, (!*T)(p))
+	_ = s
+}
+-- EW-SRC-01/want --
+-- EW-IF-01/src --
+package p
+
+type I interface{ M() }
+type C struct{}
+
+func (C) M() {}
+
+func oi() I { return nil }
+
+func f(is []!I, m map[int]!I) {
+	is[0] = C{}
+	is[0] = oi()
+	is[0] = nil
+	m[1] = oi()
+	is = append(is, C{}, oi())
+	_ = is
+}
+-- EW-IF-01/want --
+12 GN001
+13 GN001
+14 GN001
+15 GN001
+-- EW-ST-01/src --
+package p
+
+type T struct{}
+
+func pair() (*T, error) { return nil, nil }
+
+func f(s []!*T, mm map[string]*T, ch chan *T) {
+	var ok bool
+	var err error
+	s[0], ok = mm["x"]
+	s[0], ok = <-ch
+	for _, s[1] = range []*T{nil} {
+	}
+	s[0], err = pair()
+	_, _ = ok, err
+}
+-- EW-ST-01/want --
+10 GN001
+11 GN001
+12 GN001
+14 GN001
+-- EW-ST-02/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+func f(s []!*T, k int, ch chan int) {
+	switch k {
+	case 1:
+		s[0] = ord()
+	}
+	select {
+	case <-ch:
+		s[0] = nil
+	}
+L:
+	for {
+		s[0] = ord()
+		break L
+	}
+}
+-- EW-ST-02/want --
+10 GN001
+14 GN001
+18 GN001
+-- EW-CT-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+func mk() []!*T { return []!*T{nn()} }
+
+func f() {
+	var p *T
+	s := []!*T{nn()}
+	s[0] = p
+	t := s
+	t[0] = p
+	u := s[:1]
+	u[0] = p
+	v := make([]!*T, 0, 2)
+	v = append(v, p)
+	w := mk()
+	w[0] = p
+	x := append(s, nn())
+	x[0] = p
+	for _, row := range [][]!*T{{nn()}} {
+		row[0] = p
+	}
+}
+-- EW-CT-01/want --
+11 GN001
+13 GN001
+15 GN001
+17 GN001
+19 GN001
+21 GN001
+23 GN001
+-- EW-SWAP-01/src --
+package p
+
+type T struct{}
+
+func f(s []!*T, i, j int) {
+	s[i], s[j] = s[j], s[i]
+	s[0] = s[1]
+}
+-- EW-SWAP-01/want --
+-- EW-SWAP-02/src --
+package p
+
+type T struct{}
+
+func f(s []!*T, t []*T) !*T {
+	var x !*T = s[0]
+	s[0] = t[0]
+	return x
+}
+-- EW-SWAP-02/want --
+6 GN001
+7 GN001
+-- EW-CC-01/src --
+package p
+
+type T struct{}
+
+func f(s []!*T, t []*T, u []!*T, m map[string]!*T) {
+	copy(s, t)
+	s = append(s, t...)
+	clear(s)
+	copy(s, u)
+	s = append(s, u...)
+	copy(t, s)
+	clear(m)
+	_ = s
+}
+-- EW-CC-01/want --
+6 GN001
+7 GN001
+8 GN002
+-- EW-NEG-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func f(t []*T, m map[string]*T) {
+	var p *T
+	t[0] = nil
+	t[0] = p
+	m["k"] = nil
+	t = append(t, nil, p)
+	s := []!*T{nn()}
+	var plain []*T = s
+	plain[0] = p
+	_ = t
+}
+-- EW-NEG-01/want --
+-- EW-NEG-02/src --
+package p
+
+type T struct{}
+
+type Box struct{ items []!*T }
+
+func f(g [][]!*T, bs []Box) {
+	g[0] = nil
+	g = append(g, nil)
+	bs[0] = Box{}
+	_ = g
+}
+-- EW-NEG-02/want --
