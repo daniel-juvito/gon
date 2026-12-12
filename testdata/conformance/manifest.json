@@ -935,7 +935,7 @@
   "id": "ST-SW-01",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001",
@@ -947,7 +947,7 @@
   "id": "ST-SW-02",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -958,7 +958,7 @@
   "id": "ST-SW-03",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN002"
@@ -978,7 +978,7 @@
   "id": "ST-SW-05",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -989,7 +989,7 @@
   "id": "ST-TS-01",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -1000,7 +1000,7 @@
   "id": "ST-SEL-01",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001",
@@ -1012,7 +1012,7 @@
   "id": "ST-SEL-02",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -1023,7 +1023,7 @@
   "id": "ST-LAB-01",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -1034,7 +1034,7 @@
   "id": "ST-BIND-01",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -1118,7 +1118,7 @@
   "id": "ST-SCOPE-01",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -1129,7 +1129,7 @@
   "id": "ST-SCOPE-02",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -1140,7 +1140,7 @@
   "id": "ST-SCOPE-03",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -1151,7 +1151,7 @@
   "id": "ST-SCOPE-04",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"
@@ -1162,7 +1162,7 @@
   "id": "ST-SCOPE-05",
   "rfc": "Statement coverage, section 3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
    "GN001"

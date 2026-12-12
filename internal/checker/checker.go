@@ -494,6 +494,9 @@ func (c *Checker) checkStmt(stmt ast.Stmt) {
 	case *ast.ExprStmt:
 		c.checkExpr(s.X)
 	case *ast.IfStmt:
+		// The statement is an implicit block: the names of its init are
+		// seen in the condition and both branches, and not after it.
+		c.pushScope()
 		if s.Init != nil {
 			c.checkStmt(s.Init)
 		}
@@ -502,7 +505,9 @@ func (c *Checker) checkStmt(stmt ast.Stmt) {
 		if s.Else != nil {
 			c.checkStmt(s.Else)
 		}
+		c.popScope()
 	case *ast.ForStmt:
+		c.pushScope()
 		if s.Init != nil {
 			c.checkStmt(s.Init)
 		}
@@ -511,6 +516,7 @@ func (c *Checker) checkStmt(stmt ast.Stmt) {
 		if s.Post != nil {
 			c.checkStmt(s.Post)
 		}
+		c.popScope()
 	case *ast.RangeStmt:
 		c.pushScope()
 		if s.Key != nil {
@@ -522,6 +528,14 @@ func (c *Checker) checkStmt(stmt ast.Stmt) {
 		c.checkExpr(s.X)
 		c.checkBlockScope(s.Body)
 		c.popScope()
+	case *ast.LabeledStmt:
+		c.checkStmt(s.Stmt)
+	case *ast.SwitchStmt:
+		c.checkSwitchStmt(s)
+	case *ast.TypeSwitchStmt:
+		c.checkTypeSwitchStmt(s)
+	case *ast.SelectStmt:
+		c.checkSelectStmt(s)
 	default:
 		ast.Inspect(s, func(n ast.Node) bool {
 			if e, ok := n.(ast.Expr); ok {
@@ -531,6 +545,98 @@ func (c *Checker) checkStmt(stmt ast.Stmt) {
 			return true
 		})
 	}
+}
+
+// checkSwitchStmt checks a switch statement (docs/rfc-statement-coverage.md, S1).
+// The statement is an implicit block for its init, and each clause is an
+// implicit block of its own.
+func (c *Checker) checkSwitchStmt(s *ast.SwitchStmt) {
+	c.pushScope()
+	if s.Init != nil {
+		c.checkStmt(s.Init)
+	}
+	if s.Tag != nil {
+		c.checkExpr(s.Tag)
+	}
+	for _, cl := range s.Body.List {
+		cc, ok := cl.(*ast.CaseClause)
+		if !ok {
+			continue
+		}
+		for _, e := range cc.List {
+			c.checkExpr(e)
+		}
+		c.checkClauseBody(cc.Body)
+	}
+	c.popScope()
+}
+
+// checkTypeSwitchStmt checks a type switch. The variable of `switch v :=
+// x.(type)` is defined in each clause, ordinary: its type differs by clause and
+// its value comes out of an interface, which is never a recognised source.
+func (c *Checker) checkTypeSwitchStmt(s *ast.TypeSwitchStmt) {
+	c.pushScope()
+	if s.Init != nil {
+		c.checkStmt(s.Init)
+	}
+	bound := ""
+	switch a := s.Assign.(type) {
+	case *ast.AssignStmt:
+		if len(a.Lhs) == 1 {
+			if id, ok := a.Lhs[0].(*ast.Ident); ok && id.Name != "_" {
+				bound = id.Name
+			}
+		}
+		for _, r := range a.Rhs {
+			c.checkExpr(r)
+		}
+	case *ast.ExprStmt:
+		c.checkExpr(a.X)
+	}
+	for _, cl := range s.Body.List {
+		cc, ok := cl.(*ast.CaseClause)
+		if !ok {
+			continue
+		}
+		c.pushScope()
+		if bound != "" {
+			c.define(bound, false)
+		}
+		for _, st := range cc.Body {
+			c.checkStmt(st)
+		}
+		c.popScope()
+	}
+	c.popScope()
+}
+
+// checkSelectStmt checks a select statement. Each clause is an implicit block;
+// its communication (`case x = <-ch:`, `case v, ok := <-ch:`, `case ch <- e:`)
+// is checked as a statement in that block.
+func (c *Checker) checkSelectStmt(s *ast.SelectStmt) {
+	for _, cl := range s.Body.List {
+		cc, ok := cl.(*ast.CommClause)
+		if !ok {
+			continue
+		}
+		c.pushScope()
+		if cc.Comm != nil {
+			c.checkStmt(cc.Comm)
+		}
+		for _, st := range cc.Body {
+			c.checkStmt(st)
+		}
+		c.popScope()
+	}
+}
+
+// checkClauseBody checks the statements of one clause in a scope of their own.
+func (c *Checker) checkClauseBody(body []ast.Stmt) {
+	c.pushScope()
+	for _, st := range body {
+		c.checkStmt(st)
+	}
+	c.popScope()
 }
 
 func (c *Checker) registerRangeIdent(expr ast.Expr) {

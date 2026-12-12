@@ -2,24 +2,10 @@
 # this list and the manifest agree, so that an entry cannot disappear or change status
 # silently. An implementation PR moves its entries to "enabled" in the manifest and
 # deletes them here.
-ST-SW-01 pending-PR1
-ST-SW-02 pending-PR1
-ST-SW-03 pending-PR1
-ST-SW-05 pending-PR1
-ST-TS-01 pending-PR1
-ST-SEL-01 pending-PR1
-ST-SEL-02 pending-PR1
-ST-LAB-01 pending-PR1
-ST-BIND-01 pending-PR1
 CK-01 pending-PR2
 CK-02 pending-PR2
 CK-04 pending-PR2
 RA-01 pending-PR2
 RA-02 pending-PR2
-ST-SCOPE-01 pending-PR1
-ST-SCOPE-02 pending-PR1
-ST-SCOPE-03 pending-PR1
-ST-SCOPE-04 pending-PR1
-ST-SCOPE-05 pending-PR1
 CK-05 pending-PR2
 RA-04 pending-PR2
