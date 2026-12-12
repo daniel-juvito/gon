@@ -1045,7 +1045,7 @@
   "id": "CK-01",
   "rfc": "Statement coverage, section 4",
   "kind": "check",
-  "status": "pending-PR2",
+  "status": "enabled",
   "site": "internal/checker: checkAssignStmt (comma-ok)",
   "diagnostics": [
    "GN001"
@@ -1056,7 +1056,7 @@
   "id": "CK-02",
   "rfc": "Statement coverage, section 4",
   "kind": "check",
-  "status": "pending-PR2",
+  "status": "enabled",
   "site": "internal/checker: checkAssignStmt (comma-ok)",
   "diagnostics": [
    "GN001"
@@ -1076,7 +1076,7 @@
   "id": "CK-04",
   "rfc": "Statement coverage, section 4",
   "kind": "check",
-  "status": "pending-PR2",
+  "status": "enabled",
   "site": "internal/checker: checkAssignStmt (comma-ok)",
   "diagnostics": [
    "GN001"
@@ -1087,7 +1087,7 @@
   "id": "RA-01",
   "rfc": "Statement coverage, section 5",
   "kind": "check",
-  "status": "pending-PR2",
+  "status": "enabled",
   "site": "internal/checker: checkStmt, RangeStmt with = (range assignment)",
   "diagnostics": [
    "GN001"
@@ -1098,7 +1098,7 @@
   "id": "RA-02",
   "rfc": "Statement coverage, section 5",
   "kind": "check",
-  "status": "pending-PR2",
+  "status": "enabled",
   "site": "internal/checker: checkStmt, RangeStmt with = (range assignment)",
   "diagnostics": [
    "GN001"
@@ -1173,7 +1173,7 @@
   "id": "CK-05",
   "rfc": "Statement coverage, section 4",
   "kind": "check",
-  "status": "pending-PR2",
+  "status": "enabled",
   "site": "internal/checker: checkAssignStmt (comma-ok)",
   "diagnostics": [
    "GN001"
@@ -1184,7 +1184,7 @@
   "id": "RA-04",
   "rfc": "Statement coverage, section 5",
   "kind": "check",
-  "status": "pending-PR2",
+  "status": "enabled",
   "site": "internal/checker: checkStmt, RangeStmt with = (range assignment)",
   "diagnostics": [
    "GN001"

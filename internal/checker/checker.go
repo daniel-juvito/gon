@@ -519,11 +519,16 @@ func (c *Checker) checkStmt(stmt ast.Stmt) {
 		c.popScope()
 	case *ast.RangeStmt:
 		c.pushScope()
-		if s.Key != nil {
-			c.registerRangeIdent(s.Key)
-		}
-		if s.Value != nil {
-			c.registerRangeIdent(s.Value)
+		if s.Tok == token.ASSIGN {
+			// `for k, v = range x` writes places that exist (S3).
+			c.checkRangeAssign(s)
+		} else {
+			if s.Key != nil {
+				c.registerRangeIdent(s.Key)
+			}
+			if s.Value != nil {
+				c.registerRangeIdent(s.Value)
+			}
 		}
 		c.checkExpr(s.X)
 		c.checkBlockScope(s.Body)
@@ -738,6 +743,7 @@ func (c *Checker) checkAssignStmt(assign *ast.AssignStmt) {
 			c.reportTupleFlows(call, slots)
 		}
 	}
+	c.checkCommaOkAssign(assign)
 	for i, lhs := range assign.Lhs {
 		if i >= len(assign.Rhs) {
 			break
