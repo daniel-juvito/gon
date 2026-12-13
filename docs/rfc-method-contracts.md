@@ -3,7 +3,10 @@
 **Status:** Implemented in Gon v1.11 (release pending). Owner decisions
 Q1–Q6 recorded 2026-11-16: all accepted as proposed (§10). The baseline and
 feasibility figures in §12 were measured on 2026-11-14, before any decision;
-§14 records the implementation notes and the differential results.
+§14 records the implementation notes and the differential results.  
+**Amended by:** `docs/rfc-function-values.md` (accepted 2026-12-13; implemented in
+#124, not released): S6, S11.1, rule 4, I6 and the example in §6. A method value
+now carries the method's contract; the notes marked *Amended* below say what changed.
 **Target:** Gon v1.11 (sequenced after M8, package-aware checking, v1.10 — `docs/rfc-package-check.md`, accepted 2026-11-15)
 **Related:** `docs/gna-spec-v1.md`, `docs/v1-scope.md`,
 `docs/roadmap-v1.3-plus.md`, `docs/rfc-return-value-contracts.md` (v1.1),
@@ -43,7 +46,8 @@ other source of the contract — the declaration in the checked file.
 > A method call is checked against the contract written on **the declaration
 > the call resolves to**, found through `go/types` object identity — never by
 > name. A contract is not carried through a value that merely holds the method
-> (a method value), consistent with I1 and I6.
+> (a method value), consistent with I1 and I6. *Amended (`docs/rfc-function-values.md`):*
+> a method value carries the method's contract like any function value.
 
 ## 2. Motivation
 
@@ -126,6 +130,12 @@ concrete method's own declaration.
 contract is not carried through an assignment (I1, I6). The same applies to a
 method passed as a callback. This is a documented gap, not a diagnostic.
 
+*Amended (`docs/rfc-function-values.md`, F1 to F3 and Q1):* a method value carries
+the method's contract. `f := x.M; f(nil)` is GN001 when `M` has a `!` parameter, and
+moving `x.M` into a function place that drops that `!` (`var g func(*T) = x.M`, or
+passing it to a `func(*T)` parameter) is GN001. Nothing is tracked between statements:
+the contract comes from the value's declaration or written type.
+
 ### S7 — Generic receivers
 
 A call on an instantiated generic type (`Box[int].Put`) resolves through
@@ -161,7 +171,8 @@ cross-file mechanism of its own.
 
 ### S11 — Non-Goals
 
-1. Contracts carried through method values or function values — S6.
+1. Contracts carried through method values or function values — S6. *Amended:*
+   carried since `docs/rfc-function-values.md`.
 2. Variance rules between an interface method and its implementations — D5.
 3. Receiver (`!` on the receiver) contracts — S8.
 4. Cross-file or cross-package source contracts — S9.
@@ -178,7 +189,8 @@ cross-file mechanism of its own.
 3. **Interface calls use the interface's declaration; concrete calls use the
    concrete declaration** (S5).
 4. **No carrying.** A method value, a callback, or any assignment of a method
-   to a variable does not carry its contract (S6).
+   to a variable does not carry its contract (S6). *Amended
+   (`docs/rfc-function-values.md`):* a method value carries the method's contract.
 5. **Checked files only.** Only declarations in the files being checked
    together are consulted: one file, or the package in package mode (S9).
 6. **Absent type information means absent contract** (S10).
@@ -203,7 +215,7 @@ func f(b *Box, w Wrapper, s Setter) {
 	if g == nil {}       // GW001  — S2: a !-result is a non-nil source
 
 	set := b.Set
-	set(nil)             // no diagnostic — S6: a method value carries nothing
+	set(nil)             // GN001  — S6 as amended by function values (was: no diagnostic)
 }
 ```
 
@@ -363,6 +375,8 @@ user code.
 - **I4** — upheld: no `.gna` change; the `.gna` method path is untouched.
 - **I5** — upheld: no runtime or code-generation change.
 - **I6** — upheld: a method value does not carry its contract (S6).
+  *Amended (`docs/rfc-function-values.md`):* it carries the contract written on
+  the method's declaration; nothing is inferred from flow.
 - **I7** — upheld: no new syntax; schema stays **1**.
 
 ---
