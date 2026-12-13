@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **A field's `!` contract belongs to its struct, not its name.** A selector was taken as non-nil when any struct of the package had a `!` field with the same name, so `type M struct{ RC !*C }` made `d.RC` on an unrelated `type D struct{ RC *C }` look non-nil: `d.RC = nil` was a false GN001 and `d.RC == nil` a false GW001. With type information (every CLI check), the field is now resolved through go/types to the struct that declares it, also through embedding, a defined type (`type M2 M` keeps `M`'s contracts, which v1.29.0 missed) and a generic instance. A field of an anonymous struct or of a type declared inside a function carries no contract, and a package-qualified name (`os.Stdout`) is not a field. Without type information the old rule stays. Construction (GN002) was not affected. Measured against v1.29.0: `gon`, `gon-examples` and `gon-vscode` give the same diagnostics.
+
 ## [1.29.0] — 2026-12-13
 
 **Possibly breaking, by design (R1), shipped solo.** `docs/rfc-function-values.md` (accepted 2026-12-13, with the owner's answers to Q1 to Q5), F1 to F3 as one change. A `!` written in a function type (`func(!*T)`, `func() !*T`) is now a contract of every value of that type, not only of a function declared with it. It amends the method-contracts RFC (v1.11): a method value carries the method's contract (S6). No new diagnostic code: GN001 and GW001.

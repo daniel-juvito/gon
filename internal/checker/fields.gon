@@ -243,6 +243,9 @@ func (c *Checker) checkBinaryExprNil(expr *ast.BinaryExpr) {
 
 func (c *Checker) selectorFieldIsNonNil(sel *ast.SelectorExpr) bool {
 	fieldName := sel.Sel.Name
+	if nn, ok := c.localFieldContract(sel); ok {
+		return nn
+	}
 	if c.info != nil {
 		if tv, ok := c.info.Types[sel.X]; ok && tv.Type != nil {
 			// E3: an external named type is resolved exactly against its
@@ -263,6 +266,74 @@ func (c *Checker) selectorFieldIsNonNil(sel *ast.SelectorExpr) bool {
 		}
 	}
 	return false
+}
+
+// localFieldContract judges sel by the struct that declares the selected field
+// (go/types), never by the field's name: a `!` field of one struct says nothing
+// about a field of the same name in another. ok is false when type information
+// cannot tell, or the field belongs to another package; the caller then keeps
+// its older rules. A package-qualified name (os.Stdout) is not a field.
+func (c *Checker) localFieldContract(sel *ast.SelectorExpr) (nonNil bool, ok bool) {
+	if c.info == nil || sel == nil {
+		return false, false
+	}
+	if id, isIdent := unparenExpr(sel.X).(*ast.Ident); isIdent {
+		if _, isPkg := c.info.Uses[id].(*types.PkgName); isPkg {
+			return false, true
+		}
+	}
+	s, found := c.info.Selections[sel]
+	if !found || s == nil || s.Kind() != types.FieldVal {
+		return false, false
+	}
+	v, isVar := s.Obj().(*types.Var)
+	if !isVar || v == nil {
+		return false, false
+	}
+	v = v.Origin()
+	if c.fieldContracts == nil {
+		c.collectFieldContracts()
+	}
+	if nn, known := c.fieldContracts[v]; known {
+		return nn, true
+	}
+	// A field of this package that no package-level struct declares (an
+	// anonymous struct, a type declared inside a function) carries no contract.
+	if c.fieldPkg != nil && v.Pkg() == c.fieldPkg {
+		return false, true
+	}
+	return false, false
+}
+
+// collectFieldContracts fills fieldContracts from the package-level structs of
+// structFields, through their go/types objects. A defined type (type B A) and
+// an instance of a generic struct reach the same field objects (Origin), so
+// they keep the contracts of the struct that declares the fields.
+func (c *Checker) collectFieldContracts() {
+	contracts := make(map[*types.Var]bool)
+	c.fieldContracts = contracts
+	if c.info == nil {
+		return
+	}
+	for id, obj := range c.info.Defs {
+		tn, isTN := obj.(*types.TypeName)
+		if !isTN || tn == nil || tn.IsAlias() || tn.Pkg() == nil || tn.Parent() != tn.Pkg().Scope() {
+			continue
+		}
+		fields, declared := c.structFields[id.Name]
+		if !declared {
+			continue
+		}
+		st, isStruct := tn.Type().Underlying().(*types.Struct)
+		if !isStruct {
+			continue
+		}
+		c.fieldPkg = tn.Pkg()
+		for i := 0; i < st.NumFields(); i++ {
+			f := st.Field(i)
+			contracts[f] = fields[f.Name()]
+		}
+	}
 }
 
 func (c *Checker) namedTypeFieldNonNil(typ types.Type, fieldName string) bool {

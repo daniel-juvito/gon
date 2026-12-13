@@ -48,6 +48,12 @@ type Checker struct {
 	// info holds go/types selection data for method identity resolution.
 	// nil when type-checking was skipped or failed.
 	info *types.Info
+	// fieldContracts maps each field of a package-level local struct to its
+	// contract (true for a `!` field), keyed by the field's go/types object, so a
+	// selector is judged by the struct that declares the field, not by its name.
+	// Built on first use from info; fieldPkg is the package those fields belong to.
+	fieldContracts map[*types.Var]bool
+	fieldPkg       *types.Package
 	// resolved caches successful Resolve results for this check run.
 	resolved map[string]*gna.File
 	// resolvedMiss caches import paths known to be unannotated.
