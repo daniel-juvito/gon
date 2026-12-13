@@ -8,7 +8,8 @@
 //	S3 — method expressions, with the receiver offset
 //	S4 — promotion through embedding resolves to the declaring method
 //	S5 — a call through an interface uses the interface's declaration
-//	S6 — a method value carries no contract
+//	S6 — a method value carries the method's contract (amended by
+//	     docs/rfc-function-values.md §7; it carried none before)
 //	S7 — generic receivers resolve through Origin()
 //	S9 — only declarations in the checked files are consulted (a file, or the
 //	     package under M8)
@@ -307,9 +308,11 @@ func f(s interface{ Set(p !*T) }) { s.Set(nil) }`)
 	mcWant(t, d, 1, 0)
 }
 
-// --- S6: method values carry nothing --------------------------------------
+// --- S6: a method value carries the method's contract (amended by
+// docs/rfc-function-values.md §7: F1 for `set(nil)`, F3 for the two moves into
+// func(*T); `g(nil)` through the plain place stays silent) --------------------
 
-func TestMethodContractMethodValueIsNotTracked(t *testing.T) {
+func TestMethodContractMethodValueCarriesContract(t *testing.T) {
 	d := mcCheck(t, `
 func (b *Box) Set(p !*T) {}
 func apply(fn func(*T)) { fn(nil) }
@@ -320,7 +323,16 @@ func f(b *Box) {
 	var g func(*T) = b.Set
 	g(nil)
 }`)
-	mcWant(t, d, 0, 0)
+	mcWant(t, d, 3, 0)
+	for i, want := range []string{
+		"cannot pass nil as non-nil argument 1 to set",
+		"cannot use b.Set (func(!*T)) as func(*T): parameter 1 is non-nil",
+		"cannot use b.Set (func(!*T)) as func(*T): parameter 1 is non-nil",
+	} {
+		if !strings.Contains(d[i].Message, want) {
+			t.Errorf("diagnostic %d = %q, want it to contain %q", i, d[i].Message, want)
+		}
+	}
 }
 
 // --- S7: generic receivers ------------------------------------------------

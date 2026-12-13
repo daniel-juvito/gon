@@ -259,6 +259,10 @@ func (c *Checker) resolvePackage(importPath string) (*gna.File, error) {
 // resolveCallParams returns non-nil param flags and a display name for diagnostics.
 // Order: method selection (go/types) → package-level function (.gna) → local function.
 func (c *Checker) resolveCallParams(fun ast.Expr) ([]bool, string) {
+	// Function values F1 (docs/rfc-function-values.md): a call through a function value takes the value's contract.
+	if c.isFuncValueCall(fun) {
+		return c.funcValueCallParams(fun)
+	}
 	// v1.8 / M3 (G5): `F[T](…)` resolves to F's declaration.
 	switch f := genericOrigin(fun).(type) {
 	case *ast.Ident:
@@ -316,6 +320,10 @@ func (c *Checker) resolveCallParams(fun ast.Expr) ([]bool, string) {
 //
 // Returns nil when no result contracts are known (all ordinary).
 func (c *Checker) resolveCallResults(fun ast.Expr) []bool {
+	// Function values F2 (docs/rfc-function-values.md): a call through a function value takes the value's contract.
+	if c.isFuncValueCall(fun) {
+		return c.funcValueCallResults(fun)
+	}
 	switch f := genericOrigin(fun).(type) {
 	case *ast.Ident:
 		return c.funcReturns[f.Name]

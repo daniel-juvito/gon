@@ -81,6 +81,10 @@ type Checker struct {
 	// lazily.
 	elemDecls map[types.Object]elemDecl
 
+	// fnContracts holds the contract signature of each named function type
+	// (function_values.gon), so that a type that mentions itself is built once.
+	fnContracts map[*ast.TypeSpec]*fnContract
+
 	diagnostics []*Diagnostic
 }
 
@@ -128,8 +132,15 @@ func (c *Checker) walk() []*Diagnostic {
 	c.registerPackageVars()
 	c.checkPackageLevelComposites()
 	for _, decl := range c.file.Decls {
+		if _, ok := decl.(*ast.GenDecl); ok {
+			c.checkFuncValueMovesIn(decl, 0)
+		}
+	}
+	for _, decl := range c.file.Decls {
 		if d, ok := decl.(*ast.FuncDecl); ok {
+			start := len(c.diagnostics)
 			c.checkFuncDecl(d)
+			c.checkFuncValueMovesIn(d, start)
 		}
 	}
 	c.popScope()

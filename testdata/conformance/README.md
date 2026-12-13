@@ -21,8 +21,8 @@ They are read by `internal/conformance`.
   (accepted 2026-12-12): `EW-*`. All 14 are enabled: ten turned green with the
   implementation, and `EW-SRC-01`, `EW-SWAP-01`, `EW-NEG-01` and `EW-NEG-02` stay silent.
 - `function_values.txtar` holds the `check` fixtures of `docs/rfc-function-values.md`
-  (accepted 2026-12-13, not implemented): `FV-*`. Nine are `pending-PR1` (red on
-  v1.28.0); `FV-CLAIM-01` and `FV-NEG-01` are enabled and stay silent.
+  (accepted 2026-12-13): `FV-*`. All 11 are enabled: nine turned green with the
+  implementation, and `FV-CLAIM-01` and `FV-NEG-01` stay silent.
 - The token-class table is in `internal/conformance/tokenclass_test.go`.
 - `pending-allowlist.txt` lists the entries whose status is `pending-PR…`. A test
   keeps it equal to the manifest, and a second test requires every pending entry
