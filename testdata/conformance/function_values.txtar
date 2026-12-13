@@ -1,0 +1,239 @@
+Checker fixtures of docs/rfc-function-values.md (accepted 2026-12-13). The want part
+lists "LINE CODE" for every diagnostic that the checker must report (empty: none).
+Written from the RFC, sections 3 to 6. The wants are not checked against a prototype yet.
+The pending-PR1 entries are red on v1.28.0; FV-NEG-01 and FV-CLAIM-01 are enabled and
+stay silent before and after.
+
+-- FV-CALL-01/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+type S struct{ OnDone func(!*T) }
+
+func f(g func(!*T), s S) {
+	var p *T
+	g(nil)
+	g(p)
+	g(ord())
+	s.OnDone(nil)
+	var h func(x !*T) = func(x !*T) {}
+	h(nil)
+}
+-- FV-CALL-01/want --
+11 GN001
+12 GN001
+13 GN001
+14 GN001
+16 GN001
+-- FV-CALL-02/src --
+package p
+
+type T struct{}
+
+func sink(p !*T) {}
+
+func mk() func(!*T) { return sink }
+
+func f(g func(!*T), fs []func(!*T)) {
+	defer g(nil)
+	go g(nil)
+	mk()(nil)
+	fs[0](nil)
+}
+-- FV-CALL-02/want --
+10 GN001
+11 GN001
+12 GN001
+13 GN001
+-- FV-RES-01/src --
+package p
+
+type T struct{}
+
+type S struct{ Make func() !*T }
+
+func use(p !*T) {}
+
+func f(g func() !*T, s S, pair func() (!*T, error)) !*T {
+	var x !*T = g()
+	use(x)
+	y := s.Make()
+	use(y)
+	var z !*T
+	z, _ = pair()
+	use(z)
+	return g()
+}
+-- FV-RES-01/want --
+14 GN002
+-- FV-RES-02/src --
+package p
+
+type T struct{}
+
+func f(g func() !*T) {
+	if g() == nil {
+	}
+}
+-- FV-RES-02/want --
+6 GW001
+-- FV-ASG-01/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+type S struct{ F func() !*T }
+
+func apply(g func() !*T) {}
+
+func mk() func() !*T { return ord }
+
+func f(old func() *T) {
+	var g func() !*T = ord
+	g = old
+	_ = S{F: ord}
+	apply(ord)
+	apply(func() *T { return nil })
+	_ = []func() !*T{ord}
+	_ = g
+}
+-- FV-ASG-01/want --
+11 GN001
+14 GN001
+15 GN001
+16 GN001
+17 GN001
+18 GN001
+19 GN001
+-- FV-ASG-02/src --
+package p
+
+type T struct{}
+
+func sink(p !*T) { _ = *p }
+
+type O struct{}
+
+func (O) M(p !*T) {}
+
+func apply(g func(*T)) { g(nil) }
+
+func mk() func(*T) { return sink }
+
+func f(o O) {
+	var g func(*T) = sink
+	g = o.M
+	apply(sink)
+	apply(func(p !*T) {})
+	var h func(*T) = func(p !*T) {}
+	_, _ = g, h
+}
+-- FV-ASG-02/want --
+13 GN001
+16 GN001
+17 GN001
+18 GN001
+19 GN001
+20 GN001
+-- FV-INF-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+type Q struct{}
+
+func (*Q) Push(p !*T) {}
+
+func use(p !*T) {}
+
+func f(q *Q) {
+	push := q.Push
+	push(nil)
+	g := nn
+	use(g())
+	h := func(p !*T) {}
+	h(nil)
+}
+-- FV-INF-01/want --
+15 GN001
+19 GN001
+-- FV-NAMED-01/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+type Maker func() !*T
+
+type Sink func(!*T)
+
+func use(p !*T) {}
+
+func f(m Maker, s Sink) {
+	var m2 Maker = ord
+	use(m())
+	s(nil)
+	_ = m2
+}
+-- FV-NAMED-01/want --
+14 GN001
+16 GN001
+-- FV-NEST-01/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+func f() {
+	var g func() func() !*T = func() func() *T { return ord }
+	var h func(func(*T)) = func(k func(!*T)) {}
+	var u func(func(!*T)) = func(k func(*T)) { k(nil) }
+	_, _, _ = g, h, u
+}
+-- FV-NEST-01/want --
+8 GN001
+10 GN001
+-- FV-CLAIM-01/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+func f() {
+	var g func() !*T = (func() !*T)(ord)
+	_ = g
+}
+-- FV-CLAIM-01/want --
+-- FV-NEG-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func ord() *T { return nil }
+
+func sink(p !*T) {}
+
+func f() {
+	var a func() *T = nn
+	var b func(!*T) = func(p *T) {}
+	var c func() !*T = nn
+	var d func(!*T) = sink
+	var e func() !*T = func() !*T { return &T{} }
+	var z func() !*T = nil
+	var o func() *T = ord
+	o()
+	_, _, _, _, _, _ = a, b, c, d, e, z
+}
+-- FV-NEG-01/want --
