@@ -1,6 +1,6 @@
 # RFC: Checking writes into an element contract (`s[i] = v`, `m[k] = v`, `append`, `copy`, `clear`)
 
-**Status: ACCEPTED as a design decision (2026-12-12), with the owner's answers to Q1–Q5 as recommended in §10 ("Ambil semua").** Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **W1 to W3 are IMPLEMENTED (PR #118); not released.**
+**Status: ACCEPTED as a design decision (2026-12-12), with the owner's answers to Q1–Q5 as recommended in §10 ("Ambil semua").** Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **W1 to W3 are IMPLEMENTED (PR #118); released in v1.28.0.**
 **Amends** `docs/rfc-element-contract-construction.md` (v1.7, M2b): E2, E7, I1 and I6 as written there, and the example in §7.6 (see §6 of this RFC).
 **Closes** three rows of the register's §2.2 (`docs/nilability-backdoors.md`): "a write to a map element", "`append`" and "an ordinary value into an element". The two alias rows stay open (§6).
 **Measured against:** gon v1.27.0 (`main` ecebffc), `gon-examples@6b376b0`, `gon-vscode@ac32a28`, with a local measuring prototype that is not pushed.

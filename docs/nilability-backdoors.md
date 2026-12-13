@@ -32,9 +32,9 @@ by the checker.** A path that is neither is a backdoor. `(!T)(x)` is a door, not
 | a container back into an element contract | `var c []!*int = b` | accepted |
 | elements created by `make` | `make([]!*T, 3)` | **GN002 since v1.23.0 (rule B)**; was accepted. A reslice over the capacity (`make([]!*T, 0, 3)` then `s[:3]`) stays accepted: a known limit |
 | a fixed array at its zero value | `var arr [3]!*T` | **GN002 since v1.23.0 (rule A)**; was accepted. Also `new([N]!E)`, a named array type through any chain, a struct field of one |
-| a write to a map element | `m["a"] = nil` (`map[string]!*T`) | **GN001 since element writes (W1, #118, not released)**; was accepted. Also `m[k] = ord()` |
-| `append` | `append(s, nil)` on `[]!*T` | **GN001 since element writes (W2, #118, not released)**; was accepted. Also `append(s, ord())`, and a spread or `copy` from a source with no contract (W3) |
-| an ordinary value into an element | `s[0] = ord()` | **GN001 since element writes (W1, #118, not released)**; was accepted. Also `s[0] = nil`, and `clear(s)` is GN002 (W3) |
+| a write to a map element | `m["a"] = nil` (`map[string]!*T`) | **GN001 since v1.28.0 (element writes, W1)**; was accepted. Also `m[k] = ord()` |
+| `append` | `append(s, nil)` on `[]!*T` | **GN001 since v1.28.0 (element writes, W2)**; was accepted. Also `append(s, ord())`, and a spread or `copy` from a source with no contract (W3) |
+| an ordinary value into an element | `s[0] = ord()` | **GN001 since v1.28.0 (element writes, W1)**; was accepted. Also `s[0] = nil`, and `clear(s)` is GN002 (W3) |
 | a function value | `var f func() !*T = ord` (`ord` returns `*T`) | accepted |
 | an interface whose method result is `!T` | `Impl.M() *T` assigned to `I` with `M() !*T` | accepted |
 | a named result of a declaration | `func f() (x !*T) { x = nil; return nn() }` | **GN001 since v1.23.0 (rule C1)**; was accepted. A named `!T` result is a `!` variable in the body |
@@ -63,7 +63,7 @@ of a function value; an interface `M(*T)` implemented by `M(!*T)`, interface to 
 from a closed channel, a map miss or `make([]S, n)`. A different kind of gap, not a path of 2.2: the checker does not look at assignments, declarations or `return` statements inside a `switch`, a type
 `switch`, a `select` or a labeled statement, nor at comma-ok and `range =` assignments, so `return nil` in a `switch` case of a `!T` function is silent. Fix: `docs/rfc-statement-coverage.md` (ACCEPTED on 2026-12-12; implemented in #113 and #114, released in v1.27.0).
 
-**Element writes** (`docs/rfc-element-writes.md`, ACCEPTED on 2026-12-12; implemented in #118, not released) close three rows of 2.2 (a write to a map element, `append`, an ordinary value into an element) and, from the points above, `copy` and `clear` on `[]!*T` and `append(s, ord())`. The two alias rows and a write through an alias passed as a parameter stay open (it needs invariance, §4).
+**Element writes** (`docs/rfc-element-writes.md`, ACCEPTED on 2026-12-12; implemented in #118, released in v1.28.0) close three rows of 2.2 (a write to a map element, `append`, an ordinary value into an element) and, from the points above, `copy` and `clear` on `[]!*T` and `append(s, ord())`. The two alias rows and a write through an alias passed as a parameter stay open (it needs invariance, §4).
 
 ## 3. The principle behind 2.2
 

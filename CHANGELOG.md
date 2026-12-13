@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.28.0] — 2026-12-13
 
 **Possibly breaking, by design (R1), shipped solo.** `docs/rfc-element-writes.md` (accepted 2026-12-12, with the owner's answers to Q1 to Q5), W1 to W3 as one change. It amends the element-contract RFC (v1.7): an element contract is no longer only a construction-time obligation, a later write into an element of a container whose type carries the contract is checked too. No new code: the rules that already exist (GN001 for `nil` and for an ordinary flow into a `!` place (A2), GN002, the binding of Part B, D3a and D3b) now reach element places.
 
