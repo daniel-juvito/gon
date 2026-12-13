@@ -1337,5 +1337,122 @@
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [],
   "note": "an element whose own type has no top-level ! is not a ! place ([][]!*T outer element, []!*T field)"
+ },
+ {
+  "id": "FV-CALL-01",
+  "rfc": "Function values, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "F1: a call through a function value whose type has a ! parameter: a parameter, a local, a struct field"
+ },
+ {
+  "id": "FV-CALL-02",
+  "rfc": "Function values, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "F1: defer, go, a call through a call result and through an element"
+ },
+ {
+  "id": "FV-RES-01",
+  "rfc": "Function values, §4",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [
+   "GN002"
+  ],
+  "note": "F2: the result of a call through a value whose type has a ! result is a non-nil source, also in a tuple"
+ },
+ {
+  "id": "FV-RES-02",
+  "rfc": "Function values, §4",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [
+   "GW001"
+  ],
+  "note": "F2: comparing such a result with nil"
+ },
+ {
+  "id": "FV-ASG-01",
+  "rfc": "Function values, §5",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "F3: a function whose result has no ! into a place whose function type has a ! result"
+ },
+ {
+  "id": "FV-ASG-02",
+  "rfc": "Function values, §5",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "F3: a function with a ! parameter into a place whose function type has none, also a method value"
+ },
+ {
+  "id": "FV-INF-01",
+  "rfc": "Function values, §6 (Q1)",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "Q1: a local without a written type carries the contract of its initialiser (method value, function name, literal)"
+ },
+ {
+  "id": "FV-NAMED-01",
+  "rfc": "Function values, §6",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "a named function type carries the contract of its declaration"
+ },
+ {
+  "id": "FV-NEST-01",
+  "rfc": "Function values, §5 (Q5)",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "Q5: F3 through a function type nested in a parameter or result, with the variance flipped for a parameter"
+ },
+ {
+  "id": "FV-CLAIM-01",
+  "rfc": "Function values, §5 (Q4)",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [],
+  "note": "Q4: a conversion to a contracted function type is an explicit claim; silent before and after"
+ },
+ {
+  "id": "FV-NEG-01",
+  "rfc": "Function values, §5",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "diagnostics": [],
+  "note": "the safe directions (a result loses its !, a parameter gains none), a nil function value; silent before and after"
  }
 ]

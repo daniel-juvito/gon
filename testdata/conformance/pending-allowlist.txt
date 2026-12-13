@@ -2,3 +2,12 @@
 # this list and the manifest agree, so that an entry cannot disappear or change status
 # silently. An implementation PR moves its entries to "enabled" in the manifest and
 # deletes them here.
+FV-CALL-01 pending-PR1
+FV-CALL-02 pending-PR1
+FV-RES-01 pending-PR1
+FV-RES-02 pending-PR1
+FV-ASG-01 pending-PR1
+FV-ASG-02 pending-PR1
+FV-INF-01 pending-PR1
+FV-NAMED-01 pending-PR1
+FV-NEST-01 pending-PR1
