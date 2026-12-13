@@ -8,7 +8,7 @@
 `docs/rfc-ecosystem-contract-expansion.md`  
 **Date:** 2026-09-06  
 **Accepted:** 2026-09-07 (owner review; E1–E12 locked, O1/O4/O5 deferred)  
-**Amended by:** `docs/rfc-element-writes.md` (accepted 2026-12-12; implemented in #118, not released): E2, E7, I1, I6 and §7.6. A later write into an element of a container whose type carries the contract is checked; the notes marked *Amended* below say what changed.
+**Amended by:** `docs/rfc-element-writes.md` (accepted 2026-12-12; implemented in #118, released in v1.28.0): E2, E7, I1, I6 and §7.6. A later write into an element of a container whose type carries the contract is checked; the notes marked *Amended* below say what changed.
 
 ## 1. Summary
 
@@ -469,8 +469,8 @@ var y []!I = []!I{someInterface}    // OK — ordinary / non-nil interface value
 
 ```go
 s := []!*T{&T{}}
-s[0] = nil                       // GN001 since element writes (was: no diagnostic)
-s = append(s, nil)               // GN001 since element writes (was: no diagnostic)
+s[0] = nil                       // GN001 since v1.28.0 (was: no diagnostic)
+s = append(s, nil)               // GN001 since v1.28.0 (was: no diagnostic)
 var u []*T = s                   // no diagnostic: !T flows into T (a subtype), and []!*T and []*T are one Go type
 u[0] = nil                       // no diagnostic: a write through the alias; s[0] is now nil
 for _, p := range s {            // p is ordinary *T
