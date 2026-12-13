@@ -7,7 +7,8 @@
 `docs/rfc-interface-semantics.md`, `docs/rfc-return-value-contracts.md`,
 `docs/rfc-ecosystem-contract-expansion.md`  
 **Date:** 2026-09-06  
-**Accepted:** 2026-09-07 (owner review; E1–E12 locked, O1/O4/O5 deferred)
+**Accepted:** 2026-09-07 (owner review; E1–E12 locked, O1/O4/O5 deferred)  
+**Amended by:** `docs/rfc-element-writes.md` (accepted 2026-12-12; implemented in #118, not released): E2, E7, I1, I6 and §7.6. A later write into an element of a container whose type carries the contract is checked; the notes marked *Amended* below say what changed.
 
 ## 1. Summary
 
@@ -136,6 +137,8 @@ It does **not** mean:
 
 **LOCKED.** Construction-time only.
 
+*Amended (`docs/rfc-element-writes.md`):* an element contract also binds a write into an element place of a container whose type carries it (`s[i] = v`, `m[k] = v`, `append`, `copy`, spread, `clear` on a slice). It is still not a guarantee for writes through a name whose type has no `!` (`var u []*T = s; u[0] = nil`).
+
 ### E3 — Outermost binding remains compositional
 
 ```
@@ -234,6 +237,8 @@ element obligations:
 populate elements that could be checked.
 
 **LOCKED.** Consistent with Type Coverage C6.
+
+*Amended (`docs/rfc-element-writes.md`):* `append(s, ...)` is a place where each element is checked (W2). `s[i]`, `s[i:j]` and `append` still produce no element source, except an element read into another element place (Q2: a swap).
 
 ### E8 — `.gna` representation
 
@@ -464,8 +469,8 @@ var y []!I = []!I{someInterface}    // OK — ordinary / non-nil interface value
 
 ```go
 s := []!*T{&T{}}
-s[0] = nil                       // no diagnostic (lifetime not tracked)
-s = append(s, nil)               // no diagnostic
+s[0] = nil                       // GN001 since element writes (was: no diagnostic)
+s = append(s, nil)               // GN001 since element writes (was: no diagnostic)
 var u []*T = s                   // no diagnostic: !T flows into T (a subtype), and []!*T and []*T are one Go type
 u[0] = nil                       // no diagnostic: a write through the alias; s[0] is now nil
 for _, p := range s {            // p is ordinary *T
@@ -492,6 +497,8 @@ functions:
 
 - **I1 (no flow-sensitivity)** — upheld: element checks are purely local to
   the composite-literal syntax; later mutation is ignored.
+  *Amended (`docs/rfc-element-writes.md`):* a later write is checked against
+  the written contract of its place; nothing is tracked between statements.
 - **I2 (explicit contracts authoritative)** — upheld: only explicitly
   annotated element positions are checked; no inference from bodies.
 - **I3 (Go semantics authoritative)** — upheld: type identity, assignability,
@@ -502,6 +509,8 @@ functions:
   of index/append/send.
 - **I6 (no implicit propagation)** — upheld: index, append, conversion, and
   assertion never carry element contracts (E7).
+  *Amended (`docs/rfc-element-writes.md`):* the contract of a local follows its
+  initialiser (`s := []!*T{...}`), the inference Part B does for a top-level `!`.
 - **I7 (schema versioning is syntax-driven)** — upheld: syntax of type
   strings is unchanged; only the acceptance of previously-reserved forms
   changes. Schema stays **1**.

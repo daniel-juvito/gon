@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+**Possibly breaking, by design (R1), shipped solo.** `docs/rfc-element-writes.md` (accepted 2026-12-12, with the owner's answers to Q1 to Q5), W1 to W3 as one change. It amends the element-contract RFC (v1.7): an element contract is no longer only a construction-time obligation, a later write into an element of a container whose type carries the contract is checked too. No new code: the rules that already exist (GN001 for `nil` and for an ordinary flow into a `!` place (A2), GN002, the binding of Part B, D3a and D3b) now reach element places.
+
+- **W1: indexed and map writes.** `s[i] = v`, `a[i] = v` and `m[k] = v` into a container with an element contract (`[]!*T`, `[N]!*T`, `map[K]!*V`, `[]!I`) check `v` as a `!` place does: `nil` is GN001 (`cannot assign nil to non-nil element of s`, `... map value of m`), and so is an ordinary value. The same holds for an element on the left of a tuple, comma-ok or `range =` assignment, which v1.27.0 left as row 2.2 of the register.
+- **W2: `append`.** Each explicit argument of `append(s, ...)` on a container with an element contract is checked like a write into an element: `append(s, nil)` and `append(s, ord())` are GN001.
+- **W3: `copy`, spread and `clear`.** `copy(dst, src)` and `append(dst, src...)` from a source with no element contract into one with it are GN001. `clear(s)` on a slice with an element contract is GN002 (it sets every element to nil). `clear(m)` on a map is accepted (it removes entries, it does not write nil). Arrays are not an operand of `clear` in Go; `a[i] = v` stays W1.
+- **Sources** are the ones A2 and Part B accept: a `!` variable, a call whose result is `!T`, `&T{...}`, `new(T)`, `(!*T)(x)`, and a local bound non-nil by its initialiser (`r := &T{}; s[0] = r` is accepted).
+- **An element read into an element (Q2).** `s[i], s[j] = s[j], s[i]` and `s[0] = s[1]` between containers with an element contract are accepted, so a swap or a sort needs no claim. Everywhere else an element read stays ordinary (E7): `var x !*T = s[0]` is GN001.
+- **Which containers (Q1).** The written type of the container decides: a variable, a field, a parameter, a result, a named type, a pointer to an array, and a local whose type follows its initialiser (`s := []!*T{...}`, `s := make([]!*T, 0, n)`, `s := f()` with a `[]!*T` result). The contract is fixed at the declaration.
+- **What a build sees.** Code that writes nil or an ordinary value into an element of such a container now fails `gon check`, `gon vet`, `gon transpile` and `gon build`. Write `(!*T)(x)` where the value is known to be non-nil, or drop the element `!`.
+- **Measured against v1.27.0** (every package directory with `.gon` files): `gon` and `gon-vscode` give the same diagnostics. `gon-examples` gives two new GN001, both in `element-contracts/element-contracts.gon` (lines 56 and 57, `s[0] = nil` and `append(s, nil)`), the lines that the example kept as non-goals. Users outside the three repositories are not measured.
+- **Limits.** A write through a name whose written type drops the contract is not checked: `var u []*T = s; u[0] = nil`, and passing `s` to a `[]*T` parameter (Q4; it needs invariance, register §4). Containers from another package and generic containers are out of scope (Q5). Nothing is tracked between statements.
+
 ## [1.27.0] — 2026-12-12
 
 **Possibly breaking, by design (R1), shipped solo.** `docs/rfc-statement-coverage.md` (accepted 2026-12-12), S1, S2 and S3 as one change (the owner's Q1). No new rule: the rules that already exist (GN001 for `nil` and for an ordinary flow into a `!` place, GN002, C1, C2, the binding of Part B) now reach statements that the checker did not visit.

@@ -366,6 +366,7 @@ every such site. See [docs/rfc-part-b-binding-and-convert.md](docs/rfc-part-b-bi
 - A `!` on a method's parameter or result, written in the checked files, is enforced at its call sites (v1.11): matched by `go/types` object identity; a method value carries nothing
 - External packages via `.gna` + module-aware `go/packages`
 - Local, non-flow-sensitive checks only
+- Element writes (unreleased): a write into an element of a container whose type carries an element contract (`s[i] = v`, `m[k] = v`, `append`, `copy`, spread) is checked as a `!` place, and `clear` on such a slice is GN002
 - Every statement (v1.27): `switch`, type `switch`, `select` and labeled statements are checked like any other, with Go's scopes for an init and a clause; a comma-ok or `range =` assignment into a `!` place is GN001
 - Annotated return positions as non-nil sources at immediate use sites (v1.1)
 - Field storage invariants: construction, mutation, selector (v1.2)
@@ -383,10 +384,11 @@ every such site. See [docs/rfc-part-b-binding-and-convert.md](docs/rfc-part-b-bi
 - Element contracts: `[]!*T` / `[N]!*T` / `map[K]!*V` / `[]!I` checked at the
   composite-literal construction site — explicit-nil element (GN001) and
   fixed-array element zero-fill (GN002); construction-time only, not a
-  lifetime invariant (v1.7). **Known limit:** a contract on a mutable container is not
+  lifetime invariant (v1.7). Later writes through the container's own
+  type are checked too (element writes, unreleased). **Known limit:** a contract on a mutable container is not
   carried by its aliases, because `!T` flows into `T` without a diagnostic (a non-nil
   value is a subtype of a nilable one). After `a := []!*T{p}; var b []*T = a`, the
-  statements `b[0] = nil` and `a[0] = nil` are accepted, and `a[0]` is then nil. The same
+  statement `b[0] = nil` is accepted, and `a[0]` is then nil (`a[0] = nil` is GN001 since element writes). The same
   holds for a map (`map[K]!*V`). Gon checks the
   construction, not every later write; making these containers invariant is a larger
   change, listed in `docs/backlog.md`

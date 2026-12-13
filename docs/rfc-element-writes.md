@@ -1,6 +1,6 @@
 # RFC: Checking writes into an element contract (`s[i] = v`, `m[k] = v`, `append`, `copy`, `clear`)
 
-**Status: ACCEPTED as a design decision (2026-12-12), with the owner's answers to Q1–Q5 as recommended in §10 ("Ambil semua").** Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's.
+**Status: ACCEPTED as a design decision (2026-12-12), with the owner's answers to Q1–Q5 as recommended in §10 ("Ambil semua").** Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **W1 to W3 are IMPLEMENTED (PR #118); not released.**
 **Amends** `docs/rfc-element-contract-construction.md` (v1.7, M2b): E2, E7, I1 and I6 as written there, and the example in §7.6 (see §6 of this RFC).
 **Closes** three rows of the register's §2.2 (`docs/nilability-backdoors.md`): "a write to a map element", "`append`" and "an ordinary value into an element". The two alias rows stay open (§6).
 **Measured against:** gon v1.27.0 (`main` ecebffc), `gon-examples@6b376b0`, `gon-vscode@ac32a28`, with a local measuring prototype that is not pushed.
@@ -170,3 +170,11 @@ The owner took all five recommendations as written ("Ambil semua", 2026-12-12).
 - **Full invariance first** (register §4, Layer 2). Closes the alias rows too, but is v2-sized and touches every place a value moves. This RFC is a step toward it and does not get in its way: an element place stays a place with a written contract.
 - **Strict E7 (Q2 no).** Simpler to state, costs a claim on every swap and sort of a contracted slice.
 - **A runtime check** in the transpiled Go. Rejected by I5 (`!T` is compile-time only).
+
+## 12. As implemented (PRs #117 and #118)
+
+- **Fixtures first (#117):** `testdata/conformance/element_writes.txtar`, 14 fixtures, 10 pending. #118 enabled the 10; the pending allowlist is empty again.
+- **W1 to W3 (#118)** are in `internal/checker/element_writes.gon`. An assignment with token `=` checks each element target against its right-hand side; a call to `append`, `copy` or `clear` is checked in `checkCallExpr`. `assignSlotType` in `flow.gon` gives an element place its type, so a tuple, comma-ok or `range =` assignment into an element reports through S2 and S3 of `docs/rfc-statement-coverage.md`. The container's written type is found through its declaration (variable, field, parameter, result, `range`, a named type, one pointer to an array, and for a local its initialiser: a literal, `make`, `append`, a slice, a conversion or a same-package call with one result). Generic types are excluded (Q5).
+- **Measured against v1.27.0:** `gon` and `gon-vscode` unchanged; `gon-examples` gives the two GN001 of §8 (`element-contracts.gon` lines 56 and 57).
+- **Tests.** The fixtures above; `internal/checker/element_writes_test.go` (12 tests: slices, maps, `!I` elements, a bound local as a source, `append`, `copy` and spread, `clear`, the element read of Q2, the containers of Q1, places that are not elements, the contract fixed at the declaration, a tuple target). `TestEC_NonGoalsStaySilent` became `TestEC_LaterWritesAreChecked`, and the element-target test of statement coverage became `TestStatementCoverage_ElementTargetsAreW1`. Four mutations (no element slot in `assignSlotType`, no `append` check, every element read a source, no inference of the container) were run and each turned a fixture red.
+
