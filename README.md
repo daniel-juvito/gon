@@ -363,9 +363,10 @@ every such site. See [docs/rfc-part-b-binding-and-convert.md](docs/rfc-part-b-bi
 
 - Named parameters, results, variables, struct fields, receivers
 - Package functions and methods (value, pointer, interface, method expression)
-- A `!` on a method's parameter or result, written in the checked files, is enforced at its call sites (v1.11): matched by `go/types` object identity; a method value carries nothing
+- A `!` on a method's parameter or result, written in the checked files, is enforced at its call sites (v1.11): matched by `go/types` object identity; a method value carries the method's contract (function values, unreleased)
 - External packages via `.gna` + module-aware `go/packages`
 - Local, non-flow-sensitive checks only
+- Function values (unreleased): a `!` in a function type (`func(!*T)`, `func() !*T`) binds every value of that type. A call through a function value checks its `!` parameters and trusts its `!` results, and moving a function value into a function place it could break is GN001 (a `!` result the value lacks, a `!` parameter the place lacks)
 - Element writes (v1.28): a write into an element of a container whose type carries an element contract (`s[i] = v`, `m[k] = v`, `append`, `copy`, spread) is checked as a `!` place, and `clear` on such a slice is GN002
 - Every statement (v1.27): `switch`, type `switch`, `select` and labeled statements are checked like any other, with Go's scopes for an init and a clause; a comma-ok or `range =` assignment into a `!` place is GN001
 - Annotated return positions as non-nil sources at immediate use sites (v1.1)

@@ -1,6 +1,6 @@
 # RFC: Contracts on function values (`func(!*T)`, `func() !*T`)
 
-**Status: ACCEPTED as a design decision (2026-12-13), with the owner's answers to Q1–Q5 as recommended in §11 ("Take all five").** Acceptance approves the design only. It does not approve an implementation, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. Not implemented.
+**Status: ACCEPTED as a design decision (2026-12-13), with the owner's answers to Q1–Q5 as recommended in §11 ("Take all five").** Acceptance approves the design only. It does not approve an implementation, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **F1 to F3 are IMPLEMENTED (PR #124); not released.** One correction found while implementing: §4 says `g() == nil` is GW001 "as for a direct call", but a direct call is not GW001 on v1.28.0. The implementation adds GW001 for a call through a function value only and leaves direct calls unchanged.
 **Amends** `docs/rfc-method-contracts.md`, S6 and its rule 4 ("no carrying") (§7, Q1).
 **Closes** the register row "a function value" of §2.2 (`docs/nilability-backdoors.md`) and answers the P0 test points on function values that are marked *not tested* there.
 **Measured against:** gon v1.28.0 (`main` b5dcb86), `gon-examples@35d46a2`, `gon-vscode@ca0124b`. No prototype yet; the fixture wants are written from this RFC.
