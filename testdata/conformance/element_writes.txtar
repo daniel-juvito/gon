@@ -1,7 +1,9 @@
-Checker fixtures of docs/rfc-element-writes.md (accepted 2026-12-12, not implemented). The want part lists "LINE CODE"
+Checker fixtures of docs/rfc-element-writes.md (accepted 2026-12-12). The want part lists "LINE CODE"
 for every diagnostic that the checker must report (empty: none). Written from the RFC,
 sections 3 to 5; the wants were checked against a local measuring prototype.
-Entries marked pending-PR1 are red on main (v1.27.0) and turn green with the change.
+All 14 are enabled: the ten that were pending-PR1 (red on v1.27.0) turned green with
+the implementation (internal/checker/element_writes.gon); EW-SRC-01, EW-SWAP-01,
+EW-NEG-01 and EW-NEG-02 stay silent before and after.
 
 -- EW-IX-01/src --
 package p

@@ -322,7 +322,8 @@ func (c *Checker) reportTupleFlows(call *ast.CallExpr, slots []types.Type) {
 }
 
 // assignSlotType returns the Go type of the `!` slot an assignment target names
-// (a variable declared or bound `!`, or a `!` field), and nil for anything else.
+// (a variable declared or bound `!`, a `!` field, or an element place of a
+// container with an element contract), and nil for anything else.
 func (c *Checker) assignSlotType(lhs ast.Expr) types.Type {
 	switch x := unparenExpr(lhs).(type) {
 	case *ast.Ident:
@@ -337,6 +338,10 @@ func (c *Checker) assignSlotType(lhs ast.Expr) types.Type {
 	case *ast.SelectorExpr:
 		if c.selectorFieldIsNonNil(x) {
 			return c.selectorFieldType(x)
+		}
+	case *ast.IndexExpr:
+		if _, elt, _, ok := c.elementPlace(x); ok {
+			return c.staticTypeOf(elt)
 		}
 	}
 	return nil

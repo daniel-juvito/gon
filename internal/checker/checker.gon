@@ -76,6 +76,11 @@ type Checker struct {
 	// sources could not be read (v1.14 / M10, C6b).
 	sourceErrs map[string]error
 
+	// elemDecls indexes the declarations of the checked files by object, for
+	// finding the container type of an element write (element_writes.gon); built
+	// lazily.
+	elemDecls map[types.Object]elemDecl
+
 	diagnostics []*Diagnostic
 }
 
@@ -744,6 +749,12 @@ func (c *Checker) checkAssignStmt(assign *ast.AssignStmt) {
 		}
 	}
 	c.checkCommaOkAssign(assign)
+	// `s[i] = v`, `m[k] = v`: a value into an element place (element writes, W1).
+	if assign.Tok == token.ASSIGN && len(assign.Lhs) == len(assign.Rhs) {
+		for i, lhs := range assign.Lhs {
+			c.checkElementWrite(lhs, assign.Rhs[i])
+		}
+	}
 	for i, lhs := range assign.Lhs {
 		if i >= len(assign.Rhs) {
 			break
@@ -892,6 +903,7 @@ func (c *Checker) checkReturnStmt(ret *ast.ReturnStmt) {
 
 func (c *Checker) checkCallExpr(call *ast.CallExpr) {
 	c.checkNewConstruction(call)
+	c.checkElementBuiltins(call)
 
 	params, display := c.resolveCallParams(call.Fun)
 	if params == nil {

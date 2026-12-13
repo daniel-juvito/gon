@@ -1195,7 +1195,7 @@
   "id": "EW-IX-01",
   "rfc": "Element writes, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001"
@@ -1206,7 +1206,7 @@
   "id": "EW-IX-02",
   "rfc": "Element writes, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001"
@@ -1217,7 +1217,7 @@
   "id": "EW-IX-03",
   "rfc": "Element writes, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001"
@@ -1228,7 +1228,7 @@
   "id": "EW-AP-01",
   "rfc": "Element writes, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001"
@@ -1248,7 +1248,7 @@
   "id": "EW-IF-01",
   "rfc": "Element writes, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001"
@@ -1259,7 +1259,7 @@
   "id": "EW-ST-01",
   "rfc": "Element writes, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001"
@@ -1270,7 +1270,7 @@
   "id": "EW-ST-02",
   "rfc": "Element writes, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001"
@@ -1281,7 +1281,7 @@
   "id": "EW-CT-01",
   "rfc": "Element writes, §4",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001"
@@ -1301,7 +1301,7 @@
   "id": "EW-SWAP-02",
   "rfc": "Element writes, §5 (Q2)",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001"
@@ -1312,7 +1312,7 @@
   "id": "EW-CC-01",
   "rfc": "Element writes, §3 (W3)",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
   "diagnostics": [
    "GN001",

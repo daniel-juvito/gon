@@ -85,13 +85,12 @@ func TestStatementCoverage_CommaOkAndRangeIntoABoundLocalKeepTheHint(t *testing.
 	}
 }
 
-// S2 and S3 are not rules for element writes: an element on the left of a comma-ok
-// or as a range target stays where the register's section 2.2 has it. This test
-// pins today's silence so that S2 and S3 do not change it by accident; replace it
-// when the register's element-write row is decided.
-func TestStatementCoverage_ElementTargetsAreNotS2OrS3(t *testing.T) {
+// An element place on the left of a comma-ok or as a range target receives an
+// ordinary value: GN001 by W1 of docs/rfc-element-writes.md, in the positions of
+// S2 and S3. Until the element-writes RFC this test pinned the silence.
+func TestStatementCoverage_ElementTargetsAreW1(t *testing.T) {
 	diags := checkTyped(t, scPre+"func f(xs []*T, a []!*T, m map[string]!*T, ch chan *T) {\n\tfor _, a[0] = range xs {\n\t}\n\tfor _, m[\"k\"] = range xs {\n\t}\n\tvar ok bool\n\ta[1], ok = <-ch\n\tm[\"k\"], ok = <-ch\n\t_ = ok\n}\n")
-	if len(diags) != 0 {
-		t.Fatalf("want no diagnostic from S2 or S3 on an element: %v", diags)
+	if got := countCode(diags, "GN001"); got != 4 || len(diags) != 4 {
+		t.Fatalf("want 4 GN001, one per element target: %v", diags)
 	}
 }
