@@ -28,7 +28,7 @@ The element type says `!*T`, so `s[0]` is a `!` place, and each line puts a valu
 |---|---|---|
 | **W1** | an assignment whose target is an element of a container with an element contract: `s[i] = v`, `a[i] = v`, `m[k] = v`, `(*pa)[i] = v`, `x.f[i] = v`, a nested `g[i][j] = v`; the same target in a tuple, comma-ok and `range` assignment, and inside any statement S1 covers | GN001 for `nil` and for an ordinary value (A2, the same message as for a `!` variable); for a `!I` element, D3a and D3b |
 | **W2** | each element passed to `append(s, v1, v2, ...)` when `s` has an element contract | as W1 |
-| **W3** | `copy(dst, src)` and `append(dst, src...)` when `dst` has an element contract and `src` has none; `clear(s)` on a slice or array with an element contract | GN001 for copy and spread; GN002 for `clear` (it sets every element to its zero value) |
+| **W3** | `copy(dst, src)` and `append(dst, src...)` when `dst` has an element contract and `src` has none; `clear(s)` on a slice with an element contract | GN001 for copy and spread; GN002 for `clear` on a slice (it sets every element to its zero value); `clear(m)` on a map is accepted |
 
 W1 and W2 are not new rules: they apply A2, D3a and D3b to one more kind of place. W3 is the same rule for a whole range of elements at once. The checker stays flow-insensitive: a write is checked against the contract of the place, as an assignment to `var x !*T` is today. Nothing is tracked after the write.
 
@@ -96,7 +96,7 @@ The inferred rows follow the type that was written where the value was made, the
 
 **Copy and spread (Q3).** `copy(dst, src)` and `append(dst, src...)` move elements without naming them. When `dst` has an element contract and `src` has none, it is GN001 `cannot copy the elements of t, which have no element contract, into s, whose elements are non-nil` (for a spread: `cannot append the elements of t ... to s`). A `src` with the same contract is accepted, and so is a string (for `[]byte`, which never has a contract) and `nil`. Copying out of a contracted slice into an ordinary one is accepted (`!T` flows into `T`). EW-CC-01.
 
-**`clear` (Q3).** `clear(s)` on a slice or array with an element contract sets every element to nil, so it is GN002 `clear sets the non-nil elements of s to their zero value, nil`, the code for a zero value. `clear(m)` on a map removes the entries and leaves no nil value, so it is accepted (EW-CC-01).
+**`clear` (Q3).** Go's built-in `clear` takes a slice or a map, never an array. `clear(s)` on a slice with an element contract sets every element to nil, so it is GN002 `clear sets the non-nil elements of s to their zero value, nil`, the code for a zero value. `clear(m)` on a map with an element contract removes the entries and leaves no nil value, so it is accepted (EW-CC-01). Arrays are out of scope for `clear`; an indexed write into an array with an element contract, `a[i] = v`, stays covered by W1.
 
 **An element read into an element (Q2).** `s[i], s[j] = s[j], s[i]` (a swap, as in a sort) and `s[0] = s[1]` read from a contracted container and write into one. Under E7 as it stands, an element read is ordinary, so both would be GN001. Recommended: accept an element read from a container with an element contract **only** when the place it goes to is itself an element place (W1 or W2). Everywhere else E7 holds: `var x !*T = s[0]` stays GN001 (EW-SWAP-02), and so does RA-02 (`for _, x = range a` into `!x`). Reason: the written type of both containers promises a non-nil element, the read and the write are on the same kind of place, and the strict answer would put a claim on every swap. EW-SWAP-01 pins the recommendation; with the strict answer it would be two GN001 on line 6 and one on line 7.
 
@@ -133,7 +133,7 @@ The inferred rows follow the type that was written where the value was made, the
 
 The two in gon-examples are the lines that document the old non-goal ("no diagnostic — later mutation is ordinary Go"). Element contracts are written in real code in that one file only; in gon's own sources every `[]!` is in a comment or a string. No swap and no cross-package element contract was found.
 
-**Register re-check** (the 105 cases of 2026-12-12): exactly 8 change, all from silent to a diagnostic, and all 8 are rows the register lists as open: R07 and R08 (`m[k] = nil`, `m[k] = ord()`), R09 and R10 (`append(s, nil)`, `append(s, ord())`), R11 and R12 (`s[0] = ord()`, `s[0] = nil`), Q05 (`copy(a, []*T{nil})`, GN001) and Q06 (`clear(a)`, GN002). No other case changes.
+**Register re-check** (the 105 cases of 2026-12-12): exactly 8 change, all from silent to a diagnostic, and all 8 are rows the register lists as open: R07 and R08 (`m[k] = nil`, `m[k] = ord()`), R09 and R10 (`append(s, nil)`, `append(s, ord())`), R11 and R12 (`s[0] = ord()`, `s[0] = nil`), Q05 (`copy(a, []*T{nil})`, GN001) and Q06 (`clear(a)`, GN002), with `a` a `[]!*T` slice in both. No other case changes.
 
 **Tests on the prototype.** Every conformance fixture passes. Two checker tests fail because they pin today's silence and are replaced by this RFC (`TestEC_NonGoalsStaySilent`, `TestStatementCoverage_ElementTargetsAreNotS2OrS3`). The differential test of `.gon` against `.go` fails only because the prototype edits the `.go` copies by hand.
 
@@ -160,7 +160,7 @@ The owner took all five recommendations as written ("Ambil semua", 2026-12-12).
 |---|---|---|
 | Q1 | Do inferred containers carry the contract (`s := []!*T{...}`, `make`, `t := s`, a reslice, an `append` result, a same-package call result, a `range` value)? | **Yes**, as in §4. Without it the most common form, `s := []!*T{...}; s[0] = p`, stays silent. |
 | Q2 | Is an element read from a contracted container accepted into a contracted element (swap, sort)? | **Yes, only into an element place**; E7 holds everywhere else (`var x !*T = s[0]` stays GN001). |
-| Q3 | Include `copy`, `append(dst, src...)` and `clear` (W3)? | **Yes**: GN001 for copy and spread from a source with no contract, GN002 for `clear` on a slice or array, `clear` on a map accepted. |
+| Q3 | Include `copy`, `append(dst, src...)` and `clear` (W3)? | **Yes**: GN001 for copy and spread from a source with no contract, GN002 for `clear` on a slice, `clear` on a map accepted (arrays are not a `clear` operand in Go; `a[i] = v` stays W1). |
 | Q4 | Writes through a name whose type drops the contract (`var u []*T = s`, a `[]*T` parameter) | **Out of scope**: needs invariance (register §4), a separate, larger RFC. |
 | Q5 | Containers from another package, and generics | **Out of scope for this release**; state it as a limit (§6) and a follow-up next to O5. |
 
