@@ -1,0 +1,256 @@
+Checker fixtures of docs/rfc-container-aliases.md (accepted 2026-12-13). The want part lists "LINE CODE"
+for every diagnostic that the checker must report (empty: none). Written from the RFC,
+sections 3 to 6; no prototype checked them yet. Eight are pending-PR1 and red on v1.29.0
+(main 460f8bd), where every line is silent; CA-CLAIM-01, CA-SAFE-01 and CA-NEG-01 are enabled
+and silent before and after.
+
+-- CA-DROP-01/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func f(a []!*T, m map[string]!*T) {
+	var b []*T = a
+	b[0] = nil
+	var c []*T
+	c = a
+	c[0] = nil
+	var n map[string]*T = m
+	n["k"] = nil
+	var d, e []*T = a, nil
+	_, _ = d, e
+}
+-- CA-DROP-01/want --
+8 GN001
+11 GN001
+13 GN001
+15 GN001
+-- CA-DROP-02/src --
+package p
+
+type T struct{}
+
+type R struct{}
+
+func g(u []*T)                { u[0] = nil }
+func (R) M(u []*T)            { u[0] = nil }
+func v(xs ...*T)              { xs[0] = nil }
+func gm(n map[string]*T)      { n["k"] = nil }
+
+func f(a []!*T, m map[string]!*T, r R, set func([]*T)) {
+	g(a)
+	r.M(a)
+	func(u []*T) { u[0] = nil }(a)
+	set(a)
+	v(a...)
+	gm(m)
+}
+-- CA-DROP-02/want --
+13 GN001
+14 GN001
+15 GN001
+16 GN001
+17 GN001
+18 GN001
+-- CA-DROP-03/src --
+package p
+
+type T struct{}
+
+type S struct{ items []*T }
+
+func h(a []!*T) []*T { return a }
+
+func f(a []!*T, s *S, ch chan []*T) {
+	_ = S{items: a}
+	s.items = a
+	_ = [][]*T{a}
+	ch <- a
+}
+-- CA-DROP-03/want --
+7 GN001
+10 GN001
+11 GN001
+12 GN001
+13 GN001
+-- CA-DROP-04/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func g(u []*T) { u[0] = nil }
+
+func f(a []!*T, gg [][]!*T, mm map[string][]!*T) {
+	var b []*T = a[1:]
+	var c []*T = append(a, nn())
+	s := []!*T{nn()}
+	g(s)
+	var d []*T = gg[0]
+	var e []*T = mm["k"]
+	for _, x := range gg {
+		g(x)
+	}
+	_, _, _, _ = b, c, d, e
+}
+-- CA-DROP-04/want --
+10 GN001
+11 GN001
+13 GN001
+14 GN001
+15 GN001
+17 GN001
+-- CA-DROP-05/src --
+package p
+
+type T struct{}
+
+func nn() !*T { return &T{} }
+
+func f(gg [][]!*T, pa *[2]!*T, as [2][]!*T) {
+	var h [][]*T = gg
+	var pb *[2]*T = pa
+	arr := [2]!*T{nn(), nn()}
+	var pc *[2]*T = &arr
+	var b [2][]*T = as
+	_, _, _, _ = h, pb, pc, b
+}
+-- CA-DROP-05/want --
+8 GN001
+9 GN001
+11 GN001
+12 GN001
+-- CA-DROP-06/src --
+package p
+
+type T struct{}
+
+type L []*T
+
+func (l L) Reset() { l[0] = nil }
+
+func f(a []!*T) {
+	var l L = a
+	l.Reset()
+}
+-- CA-DROP-06/want --
+10 GN001
+-- CA-RES-01/src --
+package p
+
+type T struct{}
+
+type S struct{ items []!*T }
+
+func g(s []!*T) {}
+
+func h(b []*T) []!*T { return b }
+
+func f(b []*T, n map[string]*T, p *S, ch chan []*T) {
+	var c []!*T = b
+	var m map[string]!*T = n
+	g(b)
+	_ = S{items: b}
+	p.items = b
+	var d []!*T
+	d = b
+	var e []!*T = <-ch
+	_, _, _ = c, m, e
+	_ = d
+}
+-- CA-RES-01/want --
+9 GN001
+12 GN001
+13 GN001
+14 GN001
+15 GN001
+16 GN001
+18 GN001
+19 GN001
+-- CA-RES-02/src --
+package p
+
+type T struct{}
+
+type List []!*T
+
+func f(arr [2]*T, h [][]*T, b []*T) {
+	var c [2]!*T = arr
+	var g [][]!*T = h
+	var m []!*T = make([]*T, 3)
+	lit := []*T{nil}
+	var n []!*T = lit
+	var l List = b
+	_, _, _, _, _ = c, g, m, n, l
+}
+-- CA-RES-02/want --
+8 GN001
+9 GN001
+10 GN001
+12 GN001
+13 GN001
+-- CA-CLAIM-01/src --
+package p
+
+type T struct{}
+
+type L []*T
+
+func (l L) Reset() { l[0] = nil }
+
+type List []!*T
+
+func g(s []!*T) {}
+
+func f(a []!*T, b []*T) {
+	d := []*T(a)
+	d[0] = nil
+	L(a).Reset()
+	c1 := ([]!*T)(b)
+	c2 := []!*T(b)
+	c3 := List(b)
+	var c4 []!*T = nil
+	var c5 []!*T = a
+	g(c5)
+	_, _, _, _ = c1, c2, c3, c4
+}
+-- CA-CLAIM-01/want --
+-- CA-SAFE-01/src --
+package p
+
+type T struct{}
+
+func f(arr [2]!*T, a []!*T, m map[string]!*T) int {
+	var b [2]*T = arr
+	b[0] = nil
+	c := make([]*T, len(a))
+	copy(c, a)
+	c[0] = nil
+	d := append([]*T(nil), a...)
+	d[0] = nil
+	var p *T = a[0]
+	var q *T = m["k"]
+	for _, r := range a {
+		var s *T = r
+		_ = s
+	}
+	_, _ = p, q
+	return len(a) + cap(a)
+}
+-- CA-SAFE-01/want --
+-- CA-NEG-01/src --
+package p
+
+type T struct{}
+
+func set[E any](s []E, e E) { s[0] = e }
+
+func f(a []!*T) {
+	var x any = a
+	x.([]*T)[0] = nil
+	set(a, nil)
+}
+-- CA-NEG-01/want --

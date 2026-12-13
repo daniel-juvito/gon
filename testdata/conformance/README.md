@@ -23,6 +23,9 @@ They are read by `internal/conformance`.
 - `function_values.txtar` holds the `check` fixtures of `docs/rfc-function-values.md`
   (accepted 2026-12-13): `FV-*`. All 11 are enabled: nine turned green with the
   implementation, and `FV-CLAIM-01` and `FV-NEG-01` stay silent.
+- `container_aliases.txtar` holds the `check` fixtures of `docs/rfc-container-aliases.md`
+  (accepted 2026-12-13): `CA-*`. Eight are pending (`pending-PR1`); `CA-CLAIM-01`,
+  `CA-SAFE-01` and `CA-NEG-01` are enabled and stay silent.
 - The token-class table is in `internal/conformance/tokenclass_test.go`.
 - `pending-allowlist.txt` lists the entries whose status is `pending-PR…`. A test
   keeps it equal to the manifest, and a second test requires every pending entry

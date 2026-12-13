@@ -2,3 +2,11 @@
 # this list and the manifest agree, so that an entry cannot disappear or change status
 # silently. An implementation PR moves its entries to "enabled" in the manifest and
 # deletes them here.
+CA-DROP-01 pending-PR1
+CA-DROP-02 pending-PR1
+CA-DROP-03 pending-PR1
+CA-DROP-04 pending-PR1
+CA-DROP-05 pending-PR1
+CA-DROP-06 pending-PR1
+CA-RES-01 pending-PR1
+CA-RES-02 pending-PR1

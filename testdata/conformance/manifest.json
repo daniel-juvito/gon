@@ -1454,5 +1454,120 @@
   "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [],
   "note": "the safe directions (a result loses its !, a parameter gains none), a nil function value; silent before and after"
+ },
+ {
+  "id": "CA-DROP-01",
+  "rfc": "Container aliases, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "CA1: into a local, an existing variable, a map, several names"
+ },
+ {
+  "id": "CA-DROP-02",
+  "rfc": "Container aliases, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "CA1: arguments: a function, a method, a closure literal, a function value, a variadic spread, a map"
+ },
+ {
+  "id": "CA-DROP-03",
+  "rfc": "Container aliases, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "CA1: a result, a struct field (literal and assignment), an element of a literal, a channel send"
+ },
+ {
+  "id": "CA-DROP-04",
+  "rfc": "Container aliases, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "CA1: inferred containers (element writes, section 4): a reslice, an append result, a literal, an element, a map value, a range value"
+ },
+ {
+  "id": "CA-DROP-05",
+  "rfc": "Container aliases, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "CA1 at every level: a nested container, a pointer to an array, the address of an array, slices inside an array copied by value"
+ },
+ {
+  "id": "CA-DROP-06",
+  "rfc": "Container aliases, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "CA1: a named type without the contract, by assignment and as a receiver through a variable"
+ },
+ {
+  "id": "CA-RES-01",
+  "rfc": "Container aliases, §4",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "CA2: a container without the contract into one with it"
+ },
+ {
+  "id": "CA-RES-02",
+  "rfc": "Container aliases, §4",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "CA2: arrays by value, inner levels, make, a local literal, a named type"
+ },
+ {
+  "id": "CA-CLAIM-01",
+  "rfc": "Container aliases, §5",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [],
+  "note": "Q2: explicit conversions drop or claim on purpose; nil; the same contract"
+ },
+ {
+  "id": "CA-SAFE-01",
+  "rfc": "Container aliases, §6",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [],
+  "note": "copies and reads: an array copied by value, copy, append into a new slice, element reads, len"
+ },
+ {
+  "id": "CA-NEG-01",
+  "rfc": "Container aliases, §6",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker/container_aliases.gon (to be written)",
+  "diagnostics": [],
+  "note": "Q4 and section 7: out of scope, silent before and after: an interface, a generic function"
  }
 ]
