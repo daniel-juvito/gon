@@ -2,13 +2,3 @@
 # this list and the manifest agree, so that an entry cannot disappear or change status
 # silently. An implementation PR moves its entries to "enabled" in the manifest and
 # deletes them here.
-EW-IX-01 pending-PR1
-EW-IX-02 pending-PR1
-EW-IX-03 pending-PR1
-EW-AP-01 pending-PR1
-EW-IF-01 pending-PR1
-EW-ST-01 pending-PR1
-EW-ST-02 pending-PR1
-EW-CT-01 pending-PR1
-EW-SWAP-02 pending-PR1
-EW-CC-01 pending-PR1

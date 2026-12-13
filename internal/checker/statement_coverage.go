@@ -44,9 +44,9 @@ func (c *Checker) checkRangeAssign(s *ast.RangeStmt) {
 }
 
 // reportUnrecognisedFlow reports a value of type src, which is not a recognised
-// source, written into lhs. Only a `!` variable, a `!` field or a local bound by
-// Part B is a place here (assignSlotType); an element is not (S2 and S3 are not
-// rules for element writes). Into a `!I` place the interface contract decides:
+// source, written into lhs: a `!` variable, a `!` field, a local bound by Part B
+// or an element place (assignSlotType; the element place is W1 of
+// docs/rfc-element-writes.md, in the positions of S2 and S3). Into a `!I` place the interface contract decides:
 // an ordinary interface value is GN001 (D3b), a concrete value is accepted (D3a).
 // Anything else is GN001 with the message of A2 and, for a bound local, its hint.
 func (c *Checker) reportUnrecognisedFlow(lhs ast.Expr, src types.Type, pos token.Pos) {
@@ -63,6 +63,10 @@ func (c *Checker) reportUnrecognisedFlow(lhs ast.Expr, src types.Type, pos token
 			c.addError(pos, "GN001", fmt.Sprintf("cannot assign ordinary interface value to non-nil variable !%s", x.Name))
 		case *ast.SelectorExpr:
 			c.addError(pos, "GN001", fmt.Sprintf("cannot assign ordinary interface value to non-nil field %s", x.Sel.Name))
+		case *ast.IndexExpr:
+			if ix, _, isMap, ok := c.elementPlace(x); ok {
+				c.addError(pos, "GN001", "cannot assign ordinary interface value to non-nil "+elementPlaceName(ix, isMap))
+			}
 		}
 		return
 	}

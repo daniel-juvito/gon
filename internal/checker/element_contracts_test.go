@@ -4,7 +4,9 @@
 // An element `!` (`[]!*T`, `map[K]!V`, `[N]!*T`) is a construction-time
 // obligation: every explicitly written element of a composite literal, and
 // every zero-filled index of a fixed array, must be non-nil at the site.
-// It is not a lifetime invariant of the container.
+// Since the element-writes RFC (docs/rfc-element-writes.md) a later write into
+// an element place is checked too (element_writes_test.go); nothing is tracked
+// between statements.
 //
 // Observable discriminants:
 //
@@ -164,9 +166,15 @@ func TestEC_InterfaceElementOK(t *testing.T) {
 	}
 }
 
-// --- E7 / non-goals: lifetime is not tracked ---------------------------
+// --- E2 / E7 as amended by docs/rfc-element-writes.md ----------------
+//
+// Until v1.27 a later write into a contracted container was a non-goal. The
+// element-writes RFC (accepted 2026-12-12) amends E2 and E7: a write into an
+// element place is checked against the written contract of its container. A read
+// of an element is still ordinary (E7), and a write through a name whose type
+// drops the contract is still not seen (register section 2.2, Q4).
 
-func TestEC_NonGoalsStaySilent(t *testing.T) {
+func TestEC_LaterWritesAreChecked(t *testing.T) {
 	d := elemCheck(t, `func f() {
 	s := []!*T{&T{}}
 	s[0] = nil
@@ -174,10 +182,12 @@ func TestEC_NonGoalsStaySilent(t *testing.T) {
 	for _, p := range s {
 		_ = p
 	}
+	var plain []*T = s
+	plain[0] = nil
 	_ = s
 }`)
-	if len(d) != 0 {
-		t.Fatalf("post-construction mutation must not be diagnosed: %v", d)
+	if got := countCode(d, "GN001"); got != 2 || len(d) != 2 {
+		t.Fatalf("want exactly the two writes into s (GN001), the read and the alias silent: %v", d)
 	}
 }
 
