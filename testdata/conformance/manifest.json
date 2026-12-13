@@ -1342,8 +1342,8 @@
   "id": "FV-CALL-01",
   "rfc": "Function values, §3",
   "kind": "check",
-  "status": "pending-PR1",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "status": "enabled",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [
    "GN001"
   ],
@@ -1353,8 +1353,8 @@
   "id": "FV-CALL-02",
   "rfc": "Function values, §3",
   "kind": "check",
-  "status": "pending-PR1",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "status": "enabled",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [
    "GN001"
   ],
@@ -1364,8 +1364,8 @@
   "id": "FV-RES-01",
   "rfc": "Function values, §4",
   "kind": "check",
-  "status": "pending-PR1",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "status": "enabled",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [
    "GN002"
   ],
@@ -1375,8 +1375,8 @@
   "id": "FV-RES-02",
   "rfc": "Function values, §4",
   "kind": "check",
-  "status": "pending-PR1",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "status": "enabled",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [
    "GW001"
   ],
@@ -1386,8 +1386,8 @@
   "id": "FV-ASG-01",
   "rfc": "Function values, §5",
   "kind": "check",
-  "status": "pending-PR1",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "status": "enabled",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [
    "GN001"
   ],
@@ -1397,8 +1397,8 @@
   "id": "FV-ASG-02",
   "rfc": "Function values, §5",
   "kind": "check",
-  "status": "pending-PR1",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "status": "enabled",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [
    "GN001"
   ],
@@ -1408,8 +1408,8 @@
   "id": "FV-INF-01",
   "rfc": "Function values, §6 (Q1)",
   "kind": "check",
-  "status": "pending-PR1",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "status": "enabled",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [
    "GN001"
   ],
@@ -1419,8 +1419,8 @@
   "id": "FV-NAMED-01",
   "rfc": "Function values, §6",
   "kind": "check",
-  "status": "pending-PR1",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "status": "enabled",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [
    "GN001"
   ],
@@ -1430,8 +1430,8 @@
   "id": "FV-NEST-01",
   "rfc": "Function values, §5 (Q5)",
   "kind": "check",
-  "status": "pending-PR1",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "status": "enabled",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [
    "GN001"
   ],
@@ -1442,7 +1442,7 @@
   "rfc": "Function values, §5 (Q4)",
   "kind": "check",
   "status": "enabled",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [],
   "note": "Q4: a conversion to a contracted function type is an explicit claim; silent before and after"
  },
@@ -1451,7 +1451,7 @@
   "rfc": "Function values, §5",
   "kind": "check",
   "status": "enabled",
-  "site": "internal/checker: function values (checkCallExpr, assignments)",
+  "site": "internal/checker/function_values.gon (resolveCallParams, resolveCallResults, checkFuncValueMoves)",
   "diagnostics": [],
   "note": "the safe directions (a result loses its !, a parameter gains none), a nil function value; silent before and after"
  }

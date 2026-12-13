@@ -218,6 +218,16 @@ func (c *Checker) checkBinaryExprNil(expr *ast.BinaryExpr) {
 		}
 		return
 	}
+	if c.funcValueCallIsNonNil(x) {
+		// Function values F2 (docs/rfc-function-values.md): a call through a function value with a `!` result.
+		name := types.ExprString(unparenExpr(x))
+		if expr.Op == token.EQL {
+			c.addWarning(expr.Pos(), "GW001", fmt.Sprintf("%s is non-nil; comparison with nil is always false", name))
+		} else {
+			c.addWarning(expr.Pos(), "GW001", fmt.Sprintf("%s is non-nil; comparison with nil is always true", name))
+		}
+		return
+	}
 	if sel, ok := x.(*ast.SelectorExpr); ok {
 		if !c.selectorFieldIsNonNil(sel) {
 			return
