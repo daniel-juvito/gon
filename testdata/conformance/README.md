@@ -17,6 +17,9 @@ They are read by `internal/conformance`.
   (accepted 2026-12-12): `ST-*` for S1 and its scope rules, `CK-*` for comma-ok
   assignments (S2) and `RA-*` for `range` assignments (S3). All are enabled
   (S1 in #113, S2 and S3 in #114).
+- `element_writes.txtar` holds the `check` fixtures of `docs/rfc-element-writes.md`
+  (accepted 2026-12-12, not implemented): `EW-*`. Ten are `pending-PR1` (red on
+  v1.27.0); `EW-SRC-01`, `EW-SWAP-01`, `EW-NEG-01` and `EW-NEG-02` are enabled and stay silent.
 - The token-class table is in `internal/conformance/tokenclass_test.go`.
 - `pending-allowlist.txt` lists the entries whose status is `pending-PR…`. A test
   keeps it equal to the manifest, and a second test requires every pending entry

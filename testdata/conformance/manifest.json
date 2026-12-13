@@ -1190,5 +1190,152 @@
    "GN001"
   ],
   "note": "range assignment into a !I place: an ordinary interface value is GN001 (D3b), a concrete value is accepted (D3a)"
+ },
+ {
+  "id": "EW-IX-01",
+  "rfc": "Element writes, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "index assignment: nil literal, nilable variable and ordinary call result into a []!*T element"
+ },
+ {
+  "id": "EW-IX-02",
+  "rfc": "Element writes, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "map value assignment: nil, nilable variable and call result into a map[K]!*T value"
+ },
+ {
+  "id": "EW-IX-03",
+  "rfc": "Element writes, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "arrays, pointer to array, nested element, field and named container type"
+ },
+ {
+  "id": "EW-AP-01",
+  "rfc": "Element writes, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "append: nil, nilable variable and call result as appended elements"
+ },
+ {
+  "id": "EW-SRC-01",
+  "rfc": "Element writes, §3",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [],
+  "note": "non-nil sources into an element are accepted: ! variable, ! result, &T{}, explicit claim, Part B binding"
+ },
+ {
+  "id": "EW-IF-01",
+  "rfc": "Element writes, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "[]!I element: a concrete value is accepted (D3a), an ordinary interface value is GN001 (D3b), nil is GN001"
+ },
+ {
+  "id": "EW-ST-01",
+  "rfc": "Element writes, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "element targets of comma-ok, range assignment and a tuple call receive ordinary values"
+ },
+ {
+  "id": "EW-ST-02",
+  "rfc": "Element writes, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "element writes inside switch, select and labeled statements are checked (statement coverage)"
+ },
+ {
+  "id": "EW-CT-01",
+  "rfc": "Element writes, §4",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "inferred containers carry the contract: literal, alias, reslice, make, append result, same-package call, range value"
+ },
+ {
+  "id": "EW-SWAP-01",
+  "rfc": "Element writes, §5 (Q2)",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [],
+  "note": "an element read from a contracted container into a contracted element (swap)"
+ },
+ {
+  "id": "EW-SWAP-02",
+  "rfc": "Element writes, §5 (Q2)",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "an element read stays ordinary everywhere else: into a ! variable (E7) and from a container with no contract"
+ },
+ {
+  "id": "EW-CC-01",
+  "rfc": "Element writes, §3 (W3)",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [
+   "GN001",
+   "GN002"
+  ],
+  "note": "copy and append spread from a source with no element contract; clear on a contracted slice"
+ },
+ {
+  "id": "EW-NEG-01",
+  "rfc": "Element writes, §6",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [],
+  "note": "no element contract: writes into []*T, map[K]*T and a written []*T alias stay silent"
+ },
+ {
+  "id": "EW-NEG-02",
+  "rfc": "Element writes, §6",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr)",
+  "diagnostics": [],
+  "note": "an element whose own type has no top-level ! is not a ! place ([][]!*T outer element, []!*T field)"
  }
 ]
