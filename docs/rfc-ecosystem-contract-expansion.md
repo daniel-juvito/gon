@@ -490,7 +490,9 @@ Minimum regression suite:
   a symbol the package lacks"). Keeping them separate lets consumers
   filter and keeps each message precise.
 - **`--strict`.** **Resolved: v1.5.x follow-on**, not v1.5. It stays a §6
-  non-goal; the M4a+M4b+M5a bundle is already large.
+  non-goal; the M4a+M4b+M5a bundle is already large. *Decided on 2026-12-13
+  (`docs/backlog.md`): `--strict` makes exit 1 on any warning, GW002 and GW004
+  included, without changing their severity.*
 - **Method-set scope for E11.** **Resolved: accept promoted methods.**
   `methods: T.M` validation uses the full `go/types` method set of `T`,
   including methods promoted from embedded fields. A caller's `x.M()` is

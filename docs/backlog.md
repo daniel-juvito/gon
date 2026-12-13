@@ -40,7 +40,15 @@ A note kept at the owner's request, not a decision or a schedule. The owner's wo
   section 6.8 with the `&operand` amendment, package-level `var x = e`, `make`/`new` with a type-parameter core type.
 - **The `(*int)(nil)` gap** (found 2026-11-22): `x = (*int)(nil)` into a `!*int` slot was only GW006 (**closed by A2: it is GN001**). Option B, no longer needed: GN001 when the operand of a
   conversion is the literal `nil`. Not breaking in intent (the code already violates the contract). Superseded by A2.
-- **`--strict`** and **GW007** (hint for `var x T = e`): undecided.
+- **`--strict`**: **decided by the owner on 2026-12-13, not implemented.** A flag of `gon check` and `gon vet` only (not `lsp`,
+  `transpile`, `build`, `run` or `convert`) that makes exit 1 when the output holds any warning (GW001 to GW005, and any later
+  code). Only the exit code changes: `code` and `severity` stay as they are in text and in `--json`, and Protocol v1 §7 gains the
+  exception to "Warnings alone never produce exit 1". Not breaking (a new flag). Measured on `main` e09c78e: the flag does not
+  exist (exit 2), and gon's own `.gon` packages have no diagnostic, so the dogfood gate can use it once the pin has it.
+- **GW007** (hint for `var x T = e`): **closed by the owner on 2026-12-13, not built.** The GN001 hint on a local bound by
+  inference recommends `var x T = ...` to keep it nilable, so GW007 would warn on code written that way on purpose; Protocol v1
+  has no hint severity, and under `--strict` it would fail a build on that code. A measurement probe found 0 sites in `gon`,
+  `gon-examples` and `gon-vscode`. The code GW007 stays unused.
 - **Statement coverage** (found 2026-12-12 by re-checking the register on v1.26.0): inside a `switch`, a type `switch`, a `select` or a labeled statement, and in comma-ok and `range =` assignments, the
   checker does not check assignments, declarations or `return` statements (`return nil` in a `switch` case of a `!T` function is silent). Written as `docs/rfc-statement-coverage.md`, **accepted as a design decision on 2026-12-12 with the owner's five answers (one R1 release with S1 to S3, `!I` places through D3a and D3b, the tuple-call hint out of scope, RA-02 accepted, the `if`/`for` init scope corrected in S1); implemented (S1 in #113, S2 and S3 in #114) and released in v1.27.0 (2026-12-12)**;
   measured 0 new diagnostics in `gon`, `gon-examples` and `gon-vscode`.

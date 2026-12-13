@@ -298,7 +298,8 @@ change, except v1.20, which carries two.
     validated and still reserved (no call-site effect since v1.5); a `!` on a
     source receiver is not part of M7 (`rfc-method-contracts.md`).
   - **`--strict`** — deferred since v1.5 (`rfc-ecosystem-contract-expansion.md`);
-    unscheduled.
+    decided on 2026-12-13 (any warning makes exit 1, `check` and `vet` only, severities
+    unchanged; see `docs/backlog.md`), not implemented. GW007 closed the same day.
   - **A "nilable" constraint** — open, unscheduled (see the note below).
   - **Explicit non-nil conversion — Part A SHIPPED in v1.21.0 (2026-11-22); Part B
     open** (`rfc-explicit-nonnil-conversion.md`). **Part A was accepted as a design
