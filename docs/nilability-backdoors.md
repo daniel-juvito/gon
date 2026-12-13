@@ -35,7 +35,7 @@ by the checker.** A path that is neither is a backdoor. `(!T)(x)` is a door, not
 | a write to a map element | `m["a"] = nil` (`map[string]!*T`) | **GN001 since v1.28.0 (element writes, W1)**; was accepted. Also `m[k] = ord()` |
 | `append` | `append(s, nil)` on `[]!*T` | **GN001 since v1.28.0 (element writes, W2)**; was accepted. Also `append(s, ord())`, and a spread or `copy` from a source with no contract (W3) |
 | an ordinary value into an element | `s[0] = ord()` | **GN001 since v1.28.0 (element writes, W1)**; was accepted. Also `s[0] = nil`, and `clear(s)` is GN002 (W3) |
-| a function value | `var f func() !*T = ord` (`ord` returns `*T`) | **GN001 since function values (F3, #124, not released)**; was accepted. Also `var g func(*T) = sink` with `sink(p !*T)`, an argument, a `return`, a field, an element and a send |
+| a function value | `var f func() !*T = ord` (`ord` returns `*T`) | **GN001 since v1.29.0 (function values, F3)**; was accepted. Also `var g func(*T) = sink` with `sink(p !*T)`, an argument, a `return`, a field, an element and a send |
 | an interface whose method result is `!T` | `Impl.M() *T` assigned to `I` with `M() !*T` | accepted |
 | a named result of a declaration | `func f() (x !*T) { x = nil; return nn() }` | **GN001 since v1.23.0 (rule C1)**; was accepted. A named `!T` result is a `!` variable in the body |
 | a named result with a bare `return` | `func f() (x !*T) { return }` | **GN002 since v1.24.0 (rule C2)**; was accepted, `x` is nil |
@@ -65,7 +65,7 @@ from a closed channel, a map miss or `make([]S, n)`. A different kind of gap, no
 
 **Element writes** (`docs/rfc-element-writes.md`, ACCEPTED on 2026-12-12; implemented in #118, released in v1.28.0) close three rows of 2.2 (a write to a map element, `append`, an ordinary value into an element) and, from the points above, `copy` and `clear` on `[]!*T` and `append(s, ord())`. The two alias rows and a write through an alias passed as a parameter stay open (it needs invariance, §4).
 
-**Function values** (`docs/rfc-function-values.md`, ACCEPTED on 2026-12-13; implemented in #124, not released) close the row "a function value" of 2.2 and, from the points above, a function value from a variable or a field and a parameter contract of a function value. The row "an interface whose method result is `!T`" stays open: matching a method set against an interface is not a function value move.
+**Function values** (`docs/rfc-function-values.md`, ACCEPTED on 2026-12-13; implemented in #124, released in v1.29.0) close the row "a function value" of 2.2 and, from the points above, a function value from a variable or a field and a parameter contract of a function value. The row "an interface whose method result is `!T`" stays open: matching a method set against an interface is not a function value move.
 
 ## 3. The principle behind 2.2
 
@@ -95,8 +95,8 @@ Each point is a question with one answer: is there a diagnostic, yes or no. *Tes
 
 | Point | State |
 |---|---|
-| function value: assignment `func() !*T` from `func() *T` | GN001 since function values (#124, not released); was silent |
-| function value: parameter contract that differs; result that differs; a value from a variable or a selector | covered by function values (#124, not released): fixtures `FV-*` |
+| function value: assignment `func() !*T` from `func() *T` | GN001 since v1.29.0 (function values); was silent |
+| function value: parameter contract that differs; result that differs; a value from a variable or a selector | covered by function values (v1.29.0): fixtures `FV-*` |
 | interface method `!T` result implemented by `T`; also the reverse (`T` in the interface, `!T` in the implementation) | first direction tested: silent; the reverse not tested |
 | interface: a different parameter contract; interface to interface; pointer against value receiver; embedded interface | not tested |
 | named result with a bare `return`; with `nil`, an ordinary value or a recognised source assigned first; several return paths | bare return tested: silent; the rest not tested |
