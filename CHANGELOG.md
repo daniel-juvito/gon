@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.29.0] — 2026-12-13
 
 **Possibly breaking, by design (R1), shipped solo.** `docs/rfc-function-values.md` (accepted 2026-12-13, with the owner's answers to Q1 to Q5), F1 to F3 as one change. A `!` written in a function type (`func(!*T)`, `func() !*T`) is now a contract of every value of that type, not only of a function declared with it. It amends the method-contracts RFC (v1.11): a method value carries the method's contract (S6). No new diagnostic code: GN001 and GW001.
 

@@ -5,7 +5,7 @@ Q1–Q6 recorded 2026-11-16: all accepted as proposed (§10). The baseline and
 feasibility figures in §12 were measured on 2026-11-14, before any decision;
 §14 records the implementation notes and the differential results.  
 **Amended by:** `docs/rfc-function-values.md` (accepted 2026-12-13; implemented in
-#124, not released): S6, S11.1, rule 4, I6 and the example in §6. A method value
+#124, released in v1.29.0): S6, S11.1, rule 4, I6 and the example in §6. A method value
 now carries the method's contract; the notes marked *Amended* below say what changed.
 **Target:** Gon v1.11 (sequenced after M8, package-aware checking, v1.10 — `docs/rfc-package-check.md`, accepted 2026-11-15)
 **Related:** `docs/gna-spec-v1.md`, `docs/v1-scope.md`,
@@ -215,7 +215,7 @@ func f(b *Box, w Wrapper, s Setter) {
 	if g == nil {}       // GW001  — S2: a !-result is a non-nil source
 
 	set := b.Set
-	set(nil)             // GN001  — S6 as amended by function values (was: no diagnostic)
+	set(nil)             // GN001  — S6 since v1.29.0 (was: no diagnostic)
 }
 ```
 
