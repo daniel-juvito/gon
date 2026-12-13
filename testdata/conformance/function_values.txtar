@@ -1,4 +1,4 @@
-Checker fixtures of docs/rfc-function-values.md (proposed, not accepted). The want part
+Checker fixtures of docs/rfc-function-values.md (accepted 2026-12-13). The want part
 lists "LINE CODE" for every diagnostic that the checker must report (empty: none).
 Written from the RFC, sections 3 to 6. The wants are not checked against a prototype yet.
 The pending-PR1 entries are red on v1.28.0; FV-NEG-01 and FV-CLAIM-01 are enabled and

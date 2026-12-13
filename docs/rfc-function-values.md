@@ -1,7 +1,7 @@
 # RFC: Contracts on function values (`func(!*T)`, `func() !*T`)
 
-**Status: PROPOSED (2026-12-13), waiting for the owner's answers to Q1–Q5 (§11).** Acceptance would approve the design only. It would not approve an implementation, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's.
-**Amends** `docs/rfc-method-contracts.md`, S6 and its rule 4 ("no carrying"), if Q1 is accepted (§7).
+**Status: ACCEPTED as a design decision (2026-12-13), with the owner's answers to Q1–Q5 as recommended in §11 ("Take all five").** Acceptance approves the design only. It does not approve an implementation, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. Not implemented.
+**Amends** `docs/rfc-method-contracts.md`, S6 and its rule 4 ("no carrying") (§7, Q1).
 **Closes** the register row "a function value" of §2.2 (`docs/nilability-backdoors.md`) and answers the P0 test points on function values that are marked *not tested* there.
 **Measured against:** gon v1.28.0 (`main` b5dcb86), `gon-examples@35d46a2`, `gon-vscode@ca0124b`. No prototype yet; the fixture wants are written from this RFC.
 
@@ -118,7 +118,7 @@ Recommended (Q1): accept the inferred row. Without it `push := q.Push; push(nil)
 
 ## 7. What this RFC changes in other RFCs, and what it does not
 
-- **Method contracts S6 and rule 4.** "A method value carries nothing" becomes: a method value carries the method's contract signature like any function value (F1 to F3). The example in `rfc-method-contracts.md` §6 (`set(nil) // no diagnostic — S6`) becomes GN001. With Q1 declined, S6 stays as written for a local without a written type, and only a method value moved into a written function type is checked (F3).
+- **Method contracts S6 and rule 4.** "A method value carries nothing" becomes: a method value carries the method's contract signature like any function value (F1 to F3). The example in `rfc-method-contracts.md` §6 (`set(nil) // no diagnostic — S6`) becomes GN001.
 - **The register.** The row "a function value" of §2.2 closes. The row "an interface whose method result is `!T`" stays open: matching a method set against an interface is not a function value move, and gets its own RFC.
 - **Not changed:** direct calls (S2, S3), function literals checking their own body (v1.13), Part B binding rules.
 
@@ -140,9 +140,11 @@ New diagnostics only where a contract written on a function type, or on a functi
 
 ## 10. Tests the implementation must have (written before the change, red without it)
 
-`testdata/conformance/function_values.txtar`, eleven fixtures. Nine are `pending-PR1` and red on v1.28.0 (the conformance test checks that each fails today): FV-CALL-01, FV-CALL-02, FV-RES-01, FV-RES-02, FV-ASG-01, FV-ASG-02, FV-INF-01, FV-NAMED-01, FV-NEST-01. FV-CLAIM-01 and FV-NEG-01 are enabled and stay silent before and after. If the owner declines Q1, Q4 or Q5, the fixtures that carry that letter in the manifest change with the answer before any code.
+`testdata/conformance/function_values.txtar`, eleven fixtures. Nine are `pending-PR1` and red on v1.28.0 (the conformance test checks that each fails today): FV-CALL-01, FV-CALL-02, FV-RES-01, FV-RES-02, FV-ASG-01, FV-ASG-02, FV-INF-01, FV-NAMED-01, FV-NEST-01. FV-CLAIM-01 and FV-NEG-01 are enabled and stay silent before and after. The fixtures follow the owner's answers to Q1, Q4 and Q5 as recommended.
 
-## 11. Questions for the owner
+## 11. Questions and the owner's decisions (2026-12-13)
+
+The owner took all five recommendations as written ("Take all five", 2026-12-13).
 
 | # | Question | Recommendation |
 |---|---|---|
