@@ -156,6 +156,7 @@ and `.go`.
 | RB-LOOP-01 | pending-PR1 | `for p := new(N); p != nil; p = p.next`: silent |
 | RB-MOVE-01 | pending-PR1 | the GN001 moves to the flow into `!*T`, before the reassignment and after one in a closure |
 | RB-CHAIN-01 | pending-PR1 | a local initialised from a demoted local is not bound either |
+| RB-CHAIN-02 | enabled (added by the implementation) | `x = y` is recognised until `y = ord()` demotes `y`: `x` is demoted too (the fixpoint, not one pass) |
 | RB-KEEP-01 | enabled | every assignment recognised (`&T{}`, `append(t, s...)`, `t[:1]`): still bound, GW001 |
 | RB-CLAIM-01 | enabled | `a := (!*T)(q)`: GW001 and two GN001 stay (R2) |
 | RB-DECL-01 | enabled | `var x !*T`: GN001 for an ordinary value and for nil, unchanged |
@@ -167,8 +168,9 @@ The seven pending fixtures are red on v1.30.0 and green on the prototype; the th
 (they detect a binding through `x = nil`; they would detect it through `x == nil` or a flow into `!`), `TestBinding_TheErrorSaysHowToKeepTheLocalNilable`,
 `TestStatementCoverage_BoundLocalInAClauseKeepsTheHint`, `TestStatementCoverage_CommaOkAndRangeIntoABoundLocalKeepTheHint` (the hint moves to R2
 and R3), `TestConvertRemovesTheErrorsOfTheBinding` and `TestConvertStatementCoverageShapes` (convert's rewrite no longer removes an error).
-`CV-BIND-01` stays as it is (R2). Mutations to run: drop R1 (the pending fixtures go red), drop R2 (`RB-CLAIM-01`, `CV-BIND-01`), drop the fixpoint
-(`RB-CHAIN-01`), treat a tuple target as not breaking (`RB-TUPLE-01`).
+Also `TestScanChecksGoOnlyPackage`, `TestScanFileOperand` and `TestScanJSONAndReadOnly` (`gon scan`, merged after this RFC was
+written): their plain `.go` source had a Part B GN001, which R1 removes; they use a GW001 instead. `CV-BIND-01` stays as it is (R2). Mutations to run: drop R1 (the pending fixtures go red), drop R2 (`RB-CLAIM-01`, `CV-BIND-01`), drop the fixpoint
+(one pass: `RB-CHAIN-02`), treat a tuple target as not breaking (`RB-TUPLE-01`).
 
 ## 8. Questions for the owner, with recommended answers
 

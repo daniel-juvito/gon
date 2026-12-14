@@ -27,17 +27,21 @@ func TestStatementCoverage_TypeSwitchVariableIsNotASource(t *testing.T) {
 	}
 }
 
-// A local bound by Part B and written in a clause gets the GN001 with the hint, as
-// it does in an if.
+// A write in a clause is seen as in an if. An inferred local written nil there is
+// not bound (R1 of docs/rfc-part-b-reassigned.md): no error. A written claim
+// (!T)(e) stays bound (R2) and its GN001 keeps the hint.
 func TestStatementCoverage_BoundLocalInAClauseKeepsTheHint(t *testing.T) {
 	for name, body := range map[string]string{
-		"switch case":   "func f(k int) {\n\tx := &T{}\n\tswitch k {\n\tcase 1:\n\t\tx = nil\n\t}\n\t_ = x\n}\n",
-		"select clause": "func f(ch chan int) {\n\tx := &T{}\n\tselect {\n\tcase <-ch:\n\t\tx = nil\n\t}\n\t_ = x\n}\n",
-		"labeled loop":  "func f() {\n\tx := &T{}\nL:\n\tfor {\n\t\tx = nil\n\t\tbreak L\n\t}\n\t_ = x\n}\n",
+		"switch case":   "func f(k int) {\n\tx := INIT\n\tswitch k {\n\tcase 1:\n\t\tx = nil\n\t}\n\t_ = x\n}\n",
+		"select clause": "func f(ch chan int) {\n\tx := INIT\n\tselect {\n\tcase <-ch:\n\t\tx = nil\n\t}\n\t_ = x\n}\n",
+		"labeled loop":  "func f() {\n\tx := INIT\nL:\n\tfor {\n\t\tx = nil\n\t\tbreak L\n\t}\n\t_ = x\n}\n",
 	} {
-		diags := checkTyped(t, scPre+body)
+		if diags := checkTyped(t, scPre+strings.Replace(body, "INIT", "&T{}", 1)); len(diags) != 0 {
+			t.Errorf("%s: an inferred local written nil is not bound: %v", name, diags)
+		}
+		diags := checkTyped(t, scPre+strings.Replace(body, "INIT", "(!*T)(&T{})", 1))
 		if got := countCode(diags, "GN001"); got != 1 {
-			t.Errorf("%s: want 1 GN001: %v", name, diags)
+			t.Errorf("%s: want 1 GN001 for the written claim: %v", name, diags)
 			continue
 		}
 		if m := bnMessage(diags, "GN001"); !strings.Contains(m, "x was bound non-nil by its initialiser at 8:2") {
@@ -61,23 +65,37 @@ func TestStatementCoverage_InitScopeEndsWithTheStatement(t *testing.T) {
 	}
 }
 
-// S2 and S3: a comma-ok value and a range value written into a local bound by Part B
-// get the GN001 of A2 with the hint, so gon convert can tell them apart.
+// S2 and S3: a comma-ok value and a range value written into a local. An inferred
+// local is then not bound (R1 of docs/rfc-part-b-reassigned.md), and a later flow of it
+// into a ! slot names that write (R3). A written claim (!T)(e) stays bound (R2): the
+// write is the GN001 of A2 with the hint.
 func TestStatementCoverage_CommaOkAndRangeIntoABoundLocalKeepTheHint(t *testing.T) {
-	for name, stmt := range map[string]string{
-		"map index":       "x, ok = m[\"k\"]",
-		"receive":         "x, ok = <-ch",
-		"type assertion":  "x, ok = i.(*T)",
-		"range value":     "for _, x = range a {\n\t}",
-		"range over chan": "for x = range ch {\n\t}",
+	for name, c := range map[string]struct{ stmt, at string }{
+		"map index":       {"x, ok = m[\"k\"]", "10:2"},
+		"receive":         {"x, ok = <-ch", "10:2"},
+		"type assertion":  {"x, ok = i.(*T)", "10:2"},
+		"range value":     {"for _, x = range a {\n\t}", "10:9"},
+		"range over chan": {"for x = range ch {\n\t}", "10:6"},
 	} {
-		diags := checkTyped(t, scPre+"func f(m map[string]*T, ch chan *T, i any, a []*T) {\n\tx := &T{}\n\tvar ok bool\n\t"+stmt+"\n\t_, _ = x, ok\n}\n")
+		src := func(init, tail string) string {
+			return scPre + "func use(p !*T) {}\n\nfunc f(m map[string]*T, ch chan *T, i any, a []*T) {\n\tx := " + init +
+				"\n\tvar ok bool\n\t" + c.stmt + "\n\t" + tail + "\n}\n"
+		}
+		// scPre and use take 8 lines: x is declared at 10:2 and the write is on line 12.
+		at := "12:" + strings.SplitN(c.at, ":", 2)[1]
+		diags := checkTyped(t, src("&T{}", "use(x)\n\t_ = ok"))
 		if got := countCode(diags, "GN001"); got != 1 {
-			t.Errorf("%s: want 1 GN001: %v", name, diags)
+			t.Errorf("%s: want 1 GN001 on use(x): %v", name, diags)
+		} else if m := bnMessage(diags, "GN001"); !strings.Contains(m, "x is nilable: it is not bound by its initialiser because of its use at "+at) {
+			t.Errorf("%s: the message does not name the write at %s: %q", name, at, m)
+		}
+		diags = checkTyped(t, src("(!*T)(&T{})", "_, _ = x, ok"))
+		if got := countCode(diags, "GN001"); got != 1 {
+			t.Errorf("%s: want 1 GN001 for the written claim: %v", name, diags)
 			continue
 		}
 		m := bnMessage(diags, "GN001")
-		for _, want := range []string{"cannot use value of type *T as !*T", "x was bound non-nil by its initialiser at 8:2"} {
+		for _, want := range []string{"cannot use value of type *T as !*T", "x was bound non-nil by its initialiser at 10:2"} {
 			if !strings.Contains(m, want) {
 				t.Errorf("%s: the message lacks %q: %q", name, want, m)
 			}

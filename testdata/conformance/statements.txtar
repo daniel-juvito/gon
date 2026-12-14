@@ -110,7 +110,7 @@ func f(k int) {
 	switch k {
 	case 1:
 		y := &T{}
-		y = nil
+		_ = y == nil
 		_ = y
 	case 2:
 		y := ord()
@@ -119,7 +119,7 @@ func f(k int) {
 	}
 }
 -- ST-SW-05/want --
-11 GN001
+11 GW001
 -- ST-TS-01/src --
 package p
 
@@ -224,7 +224,7 @@ type T struct{}
 func cond() bool { return false }
 
 func f(ch chan *T) {
-	x := &T{}
+	x := (!*T)(&T{})
 	switch {
 	case cond():
 		x = nil
@@ -299,7 +299,7 @@ package p
 type T struct{}
 
 func f(m map[string]*T) {
-	x := &T{}
+	x := (!*T)(&T{})
 	var ok bool
 	x, ok = m["k"]
 	_, _ = x, ok
@@ -318,7 +318,7 @@ type S struct{ P !*T }
 func f(a []*T, m map[*T]*T) {
 	var x !*T = nn()
 	s := S{P: nn()}
-	y := &T{}
+	y := (!*T)(&T{})
 	for _, x = range a {
 	}
 	for _, s.P = range a {

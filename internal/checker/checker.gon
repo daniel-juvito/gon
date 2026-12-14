@@ -29,8 +29,10 @@ type Checker struct {
 	// inferred holds the locals bound `!` by the form of their initialiser (Part B),
 	// with the position of the variable, for the hint of an error on them; addrTaken the
 	// variables whose address is taken (P1).
-	inferred           map[types.Object]token.Pos
-	addrTaken          map[types.Object]bool
+	inferred  map[types.Object]token.Pos
+	addrTaken map[types.Object]bool
+	// partB caches the Part B fixpoint of the file (which candidates stay bound).
+	partB              *partBResult
 	currentFuncReturns []bool
 	// currentFuncNamedBang is the name of the first named result of the function being
 	// walked that is declared `!T`, or "" (rule C2: a bare return is GN002).

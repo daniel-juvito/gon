@@ -2,10 +2,3 @@
 # this list and the manifest agree, so that an entry cannot disappear or change status
 # silently. An implementation PR moves its entries to "enabled" in the manifest and
 # deletes them here.
-RB-TUPLE-01 pending-PR1
-RB-TUPLE-02 pending-PR1
-RB-ORD-01 pending-PR1
-RB-NIL-01 pending-PR1
-RB-LOOP-01 pending-PR1
-RB-MOVE-01 pending-PR1
-RB-CHAIN-01 pending-PR1

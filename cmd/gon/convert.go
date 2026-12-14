@@ -16,6 +16,11 @@ import (
 // rewrites `x := e` to `x := (T)(e)` where Part B's binding would otherwise break
 // correct code, so that the variable stays nilable (see checker.PlanConvert).
 //
+// Since Part B for reassigned locals (docs/rfc-part-b-reassigned.md) the checker binds
+// a local only when no use breaks it, which is the same fixpoint as the plan here. So
+// the command is optional: it writes in the source what the checker already infers, and
+// the rewrite changes no diagnostic.
+//
 // Unlike gon fmt and gon transpile, which write the files, the default here is a
 // preview: the diff is printed and nothing is written. --write applies it. A file is
 // written only after the rewritten source has been checked again and shown to have no

@@ -39,6 +39,12 @@ func (c *Checker) bindsByInference(id *ast.Ident, rhs ast.Expr) bool {
 	if c.addressTaken()[obj] {
 		return false
 	}
+	// R1: a candidate that a use breaks (an assignment of nil or of a value that is not
+	// a recognised source of its type, a multi-value, comma-ok or range assignment,
+	// &x) stays an ordinary nilable local, as gon convert would have written it.
+	if _, broken := c.partBDemoted(obj); broken {
+		return false
+	}
 	if c.inferred == nil {
 		c.inferred = make(map[types.Object]token.Pos)
 	}
@@ -114,4 +120,31 @@ func (c *Checker) isAppendRecognised(call *ast.CallExpr) bool {
 	default:
 		return c.isRecognisedSource(call.Args[0])
 	}
+}
+
+// partBDemoted reports whether obj is a candidate of Part B that a use broke, with the
+// position of that use.
+func (c *Checker) partBDemoted(obj types.Object) (token.Pos, bool) {
+	if c.info == nil || obj == nil {
+		return token.NoPos, false
+	}
+	_, _, demoted := c.partBFixpoint()
+	at, ok := demoted[obj]
+	return at, ok
+}
+
+// demotedHint is the sentence that a GN001 ends with when the value is a local that
+// Part B would bind by its initialiser but that a later use keeps nilable (R1): it
+// names that use, so that the author sees why the local is not `!`.
+func (c *Checker) demotedHint(e ast.Expr) string {
+	id, ok := unparenExpr(e).(*ast.Ident)
+	if !ok || c.info == nil {
+		return ""
+	}
+	at, demoted := c.partBDemoted(c.info.Uses[id])
+	if !demoted || !at.IsValid() {
+		return ""
+	}
+	p := c.fset.Position(at)
+	return fmt.Sprintf("; %s is nilable: it is not bound by its initialiser because of its use at %d:%d", id.Name, p.Line, p.Column)
 }

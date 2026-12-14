@@ -890,27 +890,27 @@ func f(q *T, s []int) {
 	m := s[:0]
 	n := d[:0]
 	o := (!*T)(q)
-	a = nil
-	b = nil
-	c = nil
-	d = nil
-	e = nil
-	k = nil
-	l = nil
-	m = nil
-	n = nil
+	_ = a == nil
+	_ = b == nil
+	_ = c == nil
+	_ = d == nil
+	_ = e == nil
+	_ = k == nil
+	_ = l == nil
+	_ = m == nil
+	_ = n == nil
 	o = nil
 	_, _, _, _, _, _, _, _, _, _ = a, b, c, d, e, k, l, m, n, o
 }
 -- PB-01/want --
-18 GN001
-19 GN001
-20 GN001
-21 GN001
-22 GN001
-23 GN001
-24 GN001
-26 GN001
+18 GW001
+19 GW001
+20 GW001
+21 GW001
+22 GW001
+23 GW001
+24 GW001
+26 GW001
 27 GN001
 -- PB-02/src --
 package p
@@ -977,12 +977,9 @@ func f(q *T) {
 	_, _, _, _ = b, y, err, x
 }
 -- PB-03/want --
-13 GN001
-14 GN001
+11 GN001
 16 GN001
-18 GN001
-21 GN001
-24 GN001
+19 GN001
 -- PB-04/src --
 package p
 
@@ -1009,8 +1006,4 @@ func f() {
 	_ = z
 }
 -- PB-04/want --
-9 GN001
-12 GW001
-12 GN001
 14 GW001
-22 GN001
