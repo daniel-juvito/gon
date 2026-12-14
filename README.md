@@ -119,7 +119,7 @@ gon scan ./...            # .go files as gon check would check them as .gon
 # format in place (preserves !)
 gon fmt file.gon
 
-# keep a local nilable where a later binding would break it (preview; --write applies)
+# optional: write x := (T)(e) where the checker keeps a local nilable (preview; --write applies)
 gon convert ./...
 
 # emit clean Go
@@ -256,7 +256,7 @@ declared `!T` identifiers emit **GW003**.
 Tooling:
 
 - `gon fmt` — `go/format` on the clean form, then token-lockstep `!` re-insertion (v1.4.1; refuses rather than write a mis-aligned result)
-- `gon convert` — rewrites `x := e` to `x := (T)(e)` where the binding of an inferred local (RFC Part B) would break correct Go; a preview by default, `--write` applies it, and nothing is written unless the package still gives the same diagnostics (`docs/rfc-part-b-binding-and-convert.md`)
+- `gon convert` — optional: rewrites `x := e` to `x := (T)(e)` where a use keeps an inferred local nilable (RFC Part B), so the source says what the checker infers; a preview by default, `--write` applies it, and nothing is written unless the package still gives the same diagnostics (`docs/rfc-part-b-binding-and-convert.md`, `docs/rfc-part-b-reassigned.md`)
 - `gon scan` — checks existing Go code read-only: the `.go` files of a directory (or `dir/...`, or a single `.go` file) as `gon check` would check them as `.gon`. A `.go` next to a `.gon` of the same name is the `.gon`'s output and is skipped (the `.gon` is checked), as are `*_test.go`, generated files, `testdata`, `vendor` and nested modules. Same output, `--json` (`source: "gon-check"`) and exit codes as `gon check`; nothing is written (`docs/rfc-gon-scan.md`)
 - `gon lsp` — minimal stdio LSP (`initialize` / `didOpen` / `didChange` /
   diagnostics / `shutdown`); same checker pipeline as `gon check`
@@ -346,20 +346,26 @@ that states the contract on `U`. In a type position a run of `!` is one `!` (`go
 writes `!T`); `!!x` in an expression is still the Go double negation. See
 [docs/rfc-explicit-nonnil-conversion.md](docs/rfc-explicit-nonnil-conversion.md).
 
-### Binding by inference (v1.26)
+### Binding by inference (v1.26, reassigned locals unreleased)
 
 A local declared by `x := e` or `var x = e` (no written type) is a `!` variable when `e` is certainly non-nil
-(a literal, `&operand`, `new`, `make`, `append` with an element, a slice of such a value, `(!T)(x)`, a `!` name
-or field) and its address is never taken. Reassigning it to `nil` or to an ordinary value is then GN001, with
-the hint that says how to keep it nilable, and `x == nil` is GW001:
+(a literal, `&operand`, `new`, `make`, `append` with an element, a slice of such a value, a `!` name or field)
+and no use breaks it: its address is never taken, and it is never assigned `nil`, an ordinary value, a
+multi-value result or a `range` value. A bound local compared with `nil` is GW001:
 
 ```go
-buf := make([]byte, 8)   // bound: certainly non-nil
-buf = nil                // GN001 ... convert the initialiser ((T)(e)) to keep it nilable
+buf := make([]byte, 8)   // bound: certainly non-nil, never reassigned
+if buf == nil {}         // GW001
+
+pt := make([]byte, n)    // not bound: the next line keeps it nilable
+pt, err = unpad(pt)      // accepted
+use(pt)                  // GN001 if use takes ![]byte: ... pt is nilable: it is not bound by its initialiser because of its use at ...
 ```
 
-Write `buf := ([]byte)(make([]byte, 8))` (or `var buf []byte = ...`) to keep it nilable; `gon convert` does it for
-every such site. See [docs/rfc-part-b-binding-and-convert.md](docs/rfc-part-b-binding-and-convert.md).
+A written claim `x := (!T)(e)` is always bound: a later `nil` or ordinary value is GN001, with the hint that says
+how to keep it nilable. `gon convert` is optional: it writes `x := (T)(e)` where the checker already keeps a
+local nilable. See [docs/rfc-part-b-binding-and-convert.md](docs/rfc-part-b-binding-and-convert.md) and
+[docs/rfc-part-b-reassigned.md](docs/rfc-part-b-reassigned.md).
 
 ## Scope and limitations
 
