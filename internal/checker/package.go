@@ -130,8 +130,12 @@ func CheckPackage(dir string, files []PackageFile, resolver gna.Resolver) (*Pack
 	}
 
 	overlayPath := func(f PackageFile) string {
-		base := strings.TrimSuffix(filepath.Base(f.Path), ".gon")
-		return filepath.Clean(filepath.Join(dirAbs, base+".go"))
+		base := filepath.Base(f.Path)
+		if strings.HasSuffix(base, ".gon") {
+			base = strings.TrimSuffix(base, ".gon") + ".go"
+		}
+		// A .go file (gon scan) is its own overlay: its source is checked as it is.
+		return filepath.Clean(filepath.Join(dirAbs, base))
 	}
 	overlay := make(map[string][]byte, len(sorted))
 	for _, f := range sorted {

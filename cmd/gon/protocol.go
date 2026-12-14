@@ -168,6 +168,8 @@ func testInjectFailure() bool {
 	return os.Getenv("GON_TEST_INJECT_FAILURE") != ""
 }
 
+// scan writes "gon-check" too (docs/rfc-gon-scan.md, Q4): Protocol v1 has no
+// other source value.
 func protocolSourceFor(cmd string) string {
 	switch cmd {
 	case "vet":
