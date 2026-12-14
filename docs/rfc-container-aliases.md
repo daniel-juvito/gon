@@ -1,6 +1,6 @@
 # RFC: Container aliases (an element contract is kept when a container moves)
 
-**Status: ACCEPTED as a design decision (2026-12-13), with the owner's answers to Q1–Q5 as recommended in §11 ("Ambil semua").** Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. Not implemented.
+**Status: ACCEPTED as a design decision (2026-12-13), with the owner's answers to Q1–Q5 as recommended in §11 ("Ambil semua").** Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **CA1 to CA3 are IMPLEMENTED (PR #131); not released.** Two notes from the implementation: CA2 is checked only when the value's container type is known from a written type (a local of a multi-value call is not checked, §6); and EW-NEG-01's alias line `var plain []*T = s` became GN001, as §7 implies.
 **Amends** `docs/rfc-element-contract-construction.md` (v1.7, M2b): E7 and I6 for conversions, as amended by `docs/rfc-element-writes.md` (§7 of this RFC).
 **Closes** the two alias rows of the register's §2.2 (`docs/nilability-backdoors.md`): "a container with an element contract, through an alias" and "a container back into an element contract", and the P1 point "a write through an alias: through a parameter, a returned pointer, a method receiver, a closure". It is the container part of the register's §4 (Layer 2), not all of it (§8).
 **Measured against:** gon `main` e09c78e (v1.28.0 plus function values) and again on `main` 460f8bd (v1.29.0) with the same result, `gon-examples@35d46a2`, `gon-vscode@ca0124b`. No prototype; the fixture wants are written from this RFC.
@@ -95,6 +95,7 @@ CA-CLAIM-01 pins both directions; it is silent before and after. Without Q2 the 
 - **Generics.** A type parameter carries no `!` (G4), so `set[E any](s []E, e E)` called with `a` and `nil` stays silent (CA-NEG-01).
 - **Interfaces.** A container stored in `any` loses its contract (C11), and a type assertion `x.([]*T)` gives it back without one. Unchanged (CA-NEG-01).
 - **The address of an element**, `p := &a[0]; *p = nil`: a pointer alias, not a container one. Stays in the register.
+- **A value with no known container type.** The container type of a value comes from element writes' section 4. A local declared from a multi-value call (`b, err := load()`) has none, so moving it is not checked: CA2 can miss it, and it never reports a false GN001.
 - **Function types with a container parameter**, `func([]!*T)` against `func([]*T)`: function values (F3) compare the outermost `!` of parameters and results. Comparing their element contracts is a follow-up of this RFC and of function values Q5.
 - **Inner pointer levels** (`*!*T`): the parser rejects them; the register's §4 tree beyond containers is not part of this RFC.
 - **A reslice over the capacity** of `make([]!*T, 0, 3)` stays the known limit of rule B.

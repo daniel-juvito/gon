@@ -2,7 +2,7 @@
 
 **Status: ACCEPTED as a design decision (2026-12-12), with the owner's answers to Q1–Q5 as recommended in §10 ("Ambil semua").** Acceptance approves the design only. It does not approve an implementation, the installation of the fixtures, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **W1 to W3 are IMPLEMENTED (PR #118); released in v1.28.0.**
 **Amends** `docs/rfc-element-contract-construction.md` (v1.7, M2b): E2, E7, I1 and I6 as written there, and the example in §7.6 (see §6 of this RFC).
-**Closes** three rows of the register's §2.2 (`docs/nilability-backdoors.md`): "a write to a map element", "`append`" and "an ordinary value into an element". The two alias rows stay open (§6).
+**Closes** three rows of the register's §2.2 (`docs/nilability-backdoors.md`): "a write to a map element", "`append`" and "an ordinary value into an element". The two alias rows stay open (§6); `docs/rfc-container-aliases.md` (implemented in #131) closes them.
 **Measured against:** gon v1.27.0 (`main` ecebffc), `gon-examples@6b376b0`, `gon-vscode@ac32a28`, with a local measuring prototype that is not pushed.
 
 ## 1. Summary
@@ -88,7 +88,7 @@ A container type expression is found from the expression before the index, witho
 | a parameter, a result, a `var` with a written type, a struct field | the written type | EW-IX-01 to 03 |
 | a named type (`type List []!*T`), a pointer to an array, a nested element | the type declaration, through the chain | EW-IX-03 |
 | a local declared with `:=` or `var x = e` | the type expression of `e`: a composite literal's type, `make(T, ...)`'s `T`, a conversion `T(x)`, the container of `x` for `t := s`, `s[i:j]` and `append(s, ...)`, the written result of a same-package function with one result, and a `range` value over a container whose element is a container | EW-CT-01 |
-| `var u []*T = s` | the written type, which has no `!` | silent (EW-NEG-01, §6) |
+| `var u []*T = s` | the written type, which has no `!` | writes through `u` silent (EW-NEG-01, §6); since container aliases the declaration itself is GN001 (CA1) |
 
 The inferred rows follow the type that was written where the value was made, the same way Part B follows an initialiser. A local's contract is fixed at its declaration; a later `t = other` does not change it (flow-insensitive). Recommended (Q1): accept inference. Without it, `s := []!*T{nn()}; s[0] = nil` stays silent, which is the first case DJ named.
 
@@ -112,8 +112,8 @@ The inferred rows follow the type that was written where the value was made, the
 
 **Not changed (stays in the register's §2.2).**
 
-- A write through a name whose written type drops the contract: `var u []*T = s; u[0] = nil`, and passing `s` to a `[]*T` parameter. Closing it needs the containers to be invariant in their contract (register §4, Layer 2), which is v2-sized. Q4.
-- A container back into an element contract: `var c []!*T = b` with `b []*T`.
+- A write through a name whose written type drops the contract: `var u []*T = s; u[0] = nil`, and passing `s` to a `[]*T` parameter. Closing it needs the containers to be invariant in their contract (register §4, Layer 2), which is v2-sized. Q4. *Closed by `docs/rfc-container-aliases.md` (CA1, #131): the move into `u` or the parameter is GN001.*
+- A container back into an element contract: `var c []!*T = b` with `b []*T`. *Closed by `docs/rfc-container-aliases.md` (CA2, #131).*
 - The address of an element, `p := &s[0]; *p = nil`.
 - A reslice over the capacity of `make([]!*T, 0, 3)`.
 - Contracts from another package (Q5): the measuring prototype finds the container type from same-package declarations only. A parameter or field written in this package with an external type works; a container returned by a function of another package, or a field of a struct declared in another package, is not seen. Today `.gna` and module-source contracts carry top-level `!` and composite-literal element checks (O5), not the element type of a field or a result.
