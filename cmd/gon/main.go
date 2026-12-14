@@ -448,11 +448,15 @@ func loadGoContext(filename string, src []byte) (goContext, error) {
 	}
 
 	overlayPath := filepath.Join(root, "__gon_validate__", "check.go")
+	// Every main-module .gon is overlaid as its .go (EG1), so an import is
+	// type-checked from its current .gon, with or without a .go on disk.
+	overlay := checker.ModuleOverlay(root)
+	overlay[filepath.Clean(overlayPath)] = src
 	cfg := &packages.Config{
 		Mode: packages.NeedName | packages.NeedTypes | packages.NeedSyntax |
 			packages.NeedImports | packages.NeedDeps,
 		Dir:     root,
-		Overlay: map[string][]byte{overlayPath: src},
+		Overlay: overlay,
 		Tests:   false,
 	}
 	pkgs, lerr := packages.Load(cfg, "file="+overlayPath)

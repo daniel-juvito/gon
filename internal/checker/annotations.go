@@ -90,6 +90,8 @@ func (c *Checker) typeCheckPackages() bool {
 		start = wd
 	}
 	root := findModuleRoot(start)
+	// In a module, every main-module .gon is overlaid as its .go (EG1).
+	overlay := ModuleOverlay(root)
 	if root == "" {
 		root = start
 	}
@@ -105,18 +107,19 @@ func (c *Checker) typeCheckPackages() bool {
 			packages.NeedTypesInfo |
 			packages.NeedSyntax |
 			packages.NeedImports |
-			packages.NeedDeps,
-		Fset: c.fset,
-		Dir:  root,
-		Overlay: map[string][]byte{
-			overlayPath: c.cleanSrc,
-		},
-		Tests: false,
+			packages.NeedDeps |
+			packages.NeedFiles,
+		Fset:    c.fset,
+		Dir:     root,
+		Overlay: overlay,
+		Tests:   false,
 	}
+	overlay[filepath.Clean(overlayPath)] = c.cleanSrc
 	pkgs, err := packages.Load(cfg, "file="+overlayPath)
 	if err != nil || len(pkgs) == 0 {
 		return false
 	}
+	setMembership(c.resolver, pkgs)
 	pkg := pkgs[0]
 	if pkg.TypesInfo == nil || len(pkg.Syntax) == 0 {
 		return false

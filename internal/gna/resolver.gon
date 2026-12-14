@@ -44,6 +44,19 @@ func (c *Chain) Resolve(importPath string) (*File, error) {
 	return nil, nil
 }
 
+// SetMembership implements MembershipSetter: it passes the membership to every
+// resolver of the chain that takes one.
+func (c *Chain) SetMembership(m Membership) {
+	if c == nil {
+		return
+	}
+	for _, r := range c.Resolvers {
+		if ms, ok := r.(MembershipSetter); ok {
+			ms.SetMembership(m)
+		}
+	}
+}
+
 // DirResolver looks up annotations/<importPath>.gna under a fixed root.
 // For import path "io" → <root>/io.gna
 // For "github.com/foo/bar" → <root>/github.com/foo/bar.gna

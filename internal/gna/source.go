@@ -56,6 +56,31 @@ type SourceResolver struct {
 	self    string // cleaned absolute StartDir
 	cache   map[string]*File
 	errs    map[string]error
+	members Membership // the go command's membership, when the checker gave one (§6)
+}
+
+// Membership reports, for a directory, the file names the go command put in
+// its package for the current build configuration (an overlaid .gon appears
+// as its <stem>.go), and whether the directory's package was in the load at
+// all. Only a known membership filters anything.
+type Membership func(dir string) (names map[string]bool, known bool)
+
+// MembershipSetter is a Resolver that can be told the go command's membership
+// after the load (docs/rfc-ephemeral-go.md §6).
+type MembershipSetter interface {
+	SetMembership(m Membership)
+}
+
+// SetMembership implements MembershipSetter. Contracts already derived are
+// dropped, so every later Resolve reads the files the go command builds.
+func (s *SourceResolver) SetMembership(m Membership) {
+	if s == nil {
+		return
+	}
+	s.init()
+	s.members = m
+	s.cache = make(map[string]*File)
+	s.errs = make(map[string]error)
 }
 
 func (s *SourceResolver) init() {
@@ -130,6 +155,11 @@ func (s *SourceResolver) Resolve(importPath string) (*File, error) {
 		return nil, err
 	}
 	names, err := gonSources(dir)
+	if err == nil && s.members != nil {
+		if in, known := s.members(dir); known {
+			names = buildMembers(names, in)
+		}
+	}
 	if err != nil || len(names) == 0 {
 		s.cache[importPath] = nil // no .gon: the .gna resolvers apply (C6b)
 		return nil, nil
@@ -165,6 +195,19 @@ func gonSources(dir string) ([]string, error) {
 	}
 	sort.Strings(names)
 	return names, nil
+}
+
+// buildMembers keeps the .gon files whose <stem>.go is in the go command's
+// package (in): a .gon its build constraints or file name exclude is not read
+// for contracts, as its types are not used (§6).
+func buildMembers(names []string, in map[string]bool) []string {
+	var kept []string
+	for _, n := range names {
+		if in[strings.TrimSuffix(filepath.Base(n), ".gon")+".go"] {
+			kept = append(kept, n)
+		}
+	}
+	return kept
 }
 
 // deriveFile builds the importer-reachable contract surface (C3, C4): every
