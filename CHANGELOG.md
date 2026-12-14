@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+**Additive.** `docs/rfc-gon-scan.md` (accepted 2026-12-14, with the owner's answers to Q1 to Q6), SC1 to SC3. A new command, `gon scan`, checks existing Go code without copying it to `.gon` first. Nothing else changes: `gon check`, `gon vet`, `gon transpile`, `gon build` and `gon lsp` give the same output as before.
+
+- **SC1: the command.** `gon scan ./...`, `gon scan dir`, `gon scan dir/...` and `gon scan file.go` check `.go` files as `gon check` would check the same files renamed to `.gon`: with the same package loading, contracts of imported packages from `.gna`, and Part B binding. It never writes a file.
+- **SC2: which files.** A `.go` file next to a `.gon` of the same base name is that `.gon`'s output, so the `.gon` is checked in its place. `*_test.go`, generated files (`// Code generated ... DO NOT EDIT.`), `testdata`, `vendor`, names starting with `_` or `.` and nested modules are skipped. A file operand checks that one file inside its directory's package; a file that scan would skip is a usage error (exit 2).
+- **SC3: output.** The same human lines, `ok`, `--json` document and exit codes as `gon check` (0, or 1 on any error; 2 for usage or a directory with no Go files). The JSON `source` is `gon-check` (Q4), so Diagnostic Protocol v1 is unchanged.
+- **Measured.** On `gon`, `gon-examples` and `gon-vscode`, `gon scan ./...` gives the same diagnostics as `gon check ./...`. On plain Go modules the findings are Part B GN001 (a local bound non-nil from `make`, `&x` or a literal, then reassigned from a call that may return nil).
+- **Not in this change.** `--strict` for scan (SC4) waits for `--strict` itself. Contracts read from another package's `.gon` files still ignore build constraints.
+
 ## [1.30.0] — 2026-12-14
 
 **Possibly breaking, by design (R1).** `docs/rfc-container-aliases.md` (accepted 2026-12-13, with the owner's answers to Q1 to Q5), CA1 to CA3 as one change. An element contract (`[]!*T`, `map[K]!*V`, `[N]!*T`) is kept when a container moves: a slice, a map, a pointer to an array and a channel share their elements with every name they move to, so every such name must carry the same contract. It amends the element-contract RFC (v1.7, E7 and §7.6) and closes the two alias rows of the register's §2.2. No new diagnostic code: GN001.

@@ -113,6 +113,9 @@ gon check file.gon
 gon check ./internal/foo
 gon check ./...           # every directory below here that holds .gon files
 
+# check existing Go without converting it, read-only (unreleased)
+gon scan ./...            # .go files as gon check would check them as .gon
+
 # format in place (preserves !)
 gon fmt file.gon
 
@@ -254,6 +257,7 @@ Tooling:
 
 - `gon fmt` — `go/format` on the clean form, then token-lockstep `!` re-insertion (v1.4.1; refuses rather than write a mis-aligned result)
 - `gon convert` — rewrites `x := e` to `x := (T)(e)` where the binding of an inferred local (RFC Part B) would break correct Go; a preview by default, `--write` applies it, and nothing is written unless the package still gives the same diagnostics (`docs/rfc-part-b-binding-and-convert.md`)
+- `gon scan` — checks existing Go code read-only: the `.go` files of a directory (or `dir/...`, or a single `.go` file) as `gon check` would check them as `.gon`. A `.go` next to a `.gon` of the same name is the `.gon`'s output and is skipped (the `.gon` is checked), as are `*_test.go`, generated files, `testdata`, `vendor` and nested modules. Same output, `--json` (`source: "gon-check"`) and exit codes as `gon check`; nothing is written (`docs/rfc-gon-scan.md`)
 - `gon lsp` — minimal stdio LSP (`initialize` / `didOpen` / `didChange` /
   diagnostics / `shutdown`); same checker pipeline as `gon check`
 
