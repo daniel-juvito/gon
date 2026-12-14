@@ -1,7 +1,7 @@
 # RFC: Part B binds only the locals that stay non-nil
 
-**Status: PROPOSED (2026-12-14).** Not accepted. Acceptance would be a design decision only: the implementation, the merge and the
-release each need their own go-ahead, and the release number and date are the owner's.
+**Status: ACCEPTED as a design decision (2026-12-14, the owner), with the five recommended answers of §8.** The acceptance is a design
+decision only: the implementation, the merge and the release each need their own go-ahead, and the release number and date are the owner's.
 **Amends:** `docs/rfc-part-b-binding-and-convert.md` §3 (the rule), §6 (the hint) and §9 (the alternative "bind everything and let
 the author fix the errors", which §3 still is for a local that is reassigned). Related: `docs/backlog.md`, `testdata/conformance/part_b_reassigned.txtar`.
 **Measured against:** gon v1.30.0 (`main` 8572ac0), `gon-examples@6a9efa3`, `gon-vscode@c2ca458`.
@@ -171,6 +171,8 @@ and R3), `TestConvertRemovesTheErrorsOfTheBinding` and `TestConvertStatementCove
 (`RB-CHAIN-01`), treat a tuple target as not breaking (`RB-TUPLE-01`).
 
 ## 8. Questions for the owner, with recommended answers
+
+**Decided 2026-12-14: the owner took all five recommended answers (Q1 yes, Q2 yes, Q3 yes, Q4 keep `gon convert` as an optional command, Q5 one implementation PR, a docs PR, then a release of its own).**
 
 1. **Q1. R1: bind a local by inference only when no use breaks it (the plan of `gon convert`, in the checker)?** Recommended: **yes.** It removes
    the 28 errors of the field report and the false GN001 and GW001 on the channel and list-walk idioms, rejects nothing new on plain Go, and reuses

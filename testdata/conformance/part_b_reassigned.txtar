@@ -1,4 +1,4 @@
-Checker fixtures of docs/rfc-part-b-reassigned.md (proposed 2026-12-14). The want part lists "LINE CODE"
+Checker fixtures of docs/rfc-part-b-reassigned.md (accepted 2026-12-14). The want part lists "LINE CODE"
 for every diagnostic that the checker must report (empty: none). Written from the RFC, section 3.
 RB-TUPLE-01 to RB-CHAIN-01 are pending-PR1: red on v1.30.0, where Part B binds a local that is
 later reassigned. RB-KEEP-01, RB-CLAIM-01 and RB-DECL-01 are enabled: the same before and after.
