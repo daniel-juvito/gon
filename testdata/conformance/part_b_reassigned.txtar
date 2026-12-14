@@ -1,0 +1,184 @@
+Checker fixtures of docs/rfc-part-b-reassigned.md (accepted 2026-12-14). The want part lists "LINE CODE"
+for every diagnostic that the checker must report (empty: none). Written from the RFC, section 3.
+RB-TUPLE-01 to RB-CHAIN-01 are pending-PR1: red on v1.30.0, where Part B binds a local that is
+later reassigned. RB-KEEP-01, RB-CLAIM-01 and RB-DECL-01 are enabled: the same before and after.
+
+-- RB-TUPLE-01/src --
+package p
+
+func unpad(b []byte) ([]byte, error) { return b, nil }
+
+func f(ct []byte) ([]byte, error) {
+	pt := make([]byte, len(ct))
+	copy(pt, ct)
+	var err error
+	pt, err = unpad(pt)
+	return pt, err
+}
+-- RB-TUPLE-01/want --
+-- RB-TUPLE-02/src --
+package p
+
+type Pkg struct{ ID int }
+type Order struct{ Pkg Pkg }
+
+func get(id int) (*Pkg, error) { return nil, nil }
+
+func f(o *Order, override bool) (*Pkg, error) {
+	pkg := &o.Pkg
+	if override {
+		var err error
+		pkg, err = get(1)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return pkg, nil
+}
+-- RB-TUPLE-02/want --
+-- RB-ORD-01/src --
+package p
+
+type T struct{}
+
+func ord() *T                       { return nil }
+func names() []string               { return nil }
+func ids() []uint                   { return nil }
+func extract(s string) map[string]string { return nil }
+
+func f(c bool, s string) {
+	p := &T{}
+	o := []string{"a"}
+	n := make([]uint, 0, 4)
+	m := map[string]string{}
+	if c {
+		p = ord()
+		o = names()
+		n = ids()
+		m = extract(s)
+	}
+	_, _, _, _ = p, o, n, m
+}
+-- RB-ORD-01/want --
+-- RB-NIL-01/src --
+package p
+
+func f(in chan int) {
+	c := make(chan int)
+	go func() { close(c) }()
+	for {
+		select {
+		case _, ok := <-c:
+			if !ok {
+				c = nil
+			}
+		case <-in:
+		}
+		if c == nil {
+			return
+		}
+	}
+}
+-- RB-NIL-01/want --
+-- RB-LOOP-01/src --
+package p
+
+type N struct{ next *N }
+
+func f() int {
+	k := 0
+	for p := new(N); p != nil; p = p.next {
+		k++
+	}
+	return k
+}
+-- RB-LOOP-01/want --
+-- RB-MOVE-01/src --
+package p
+
+type T struct{}
+
+func ord() *T   { return nil }
+func use(p !*T) {}
+
+func f(c bool) {
+	p := &T{}
+	use(p)
+	if c {
+		p = ord()
+	}
+	q := &T{}
+	func() { q = ord() }()
+	use(q)
+}
+-- RB-MOVE-01/want --
+10 GN001
+16 GN001
+-- RB-CHAIN-01/src --
+package p
+
+type T struct{}
+
+func ord() *T   { return nil }
+func use(p !*T) {}
+
+func f() {
+	a := &T{}
+	b := a
+	a = ord()
+	use(b)
+	_ = a
+}
+-- RB-CHAIN-01/want --
+12 GN001
+-- RB-KEEP-01/src --
+package p
+
+type T struct{}
+
+func f(s []int) {
+	a := &T{}
+	a = &T{}
+	t := []int{1}
+	t = append(t, s...)
+	t = t[:1]
+	if a == nil || t == nil {
+	}
+}
+-- RB-KEEP-01/want --
+11 GW001
+11 GW001
+-- RB-CLAIM-01/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+func f(q *T) {
+	a := (!*T)(q)
+	if a == nil {
+	}
+	a = nil
+	a = ord()
+}
+-- RB-CLAIM-01/want --
+9 GW001
+11 GN001
+12 GN001
+-- RB-DECL-01/src --
+package p
+
+type T struct{}
+
+func ord() *T { return nil }
+
+func f() {
+	var x !*T = &T{}
+	x = ord()
+	x = nil
+	_ = x
+}
+-- RB-DECL-01/want --
+9 GN001
+10 GN001
