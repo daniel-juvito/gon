@@ -172,7 +172,8 @@ func TestEC_InterfaceElementOK(t *testing.T) {
 // element-writes RFC (accepted 2026-12-12) amends E2 and E7: a write into an
 // element place is checked against the written contract of its container. A read
 // of an element is still ordinary (E7), and a write through a name whose type
-// drops the contract is still not seen (register section 2.2, Q4).
+// drops the contract is still not seen (register section 2.2, Q4); since container
+// aliases (docs/rfc-container-aliases.md, CA1) the move into that name is.
 
 func TestEC_LaterWritesAreChecked(t *testing.T) {
 	d := elemCheck(t, `func f() {
@@ -186,8 +187,8 @@ func TestEC_LaterWritesAreChecked(t *testing.T) {
 	plain[0] = nil
 	_ = s
 }`)
-	if got := countCode(d, "GN001"); got != 2 || len(d) != 2 {
-		t.Fatalf("want exactly the two writes into s (GN001), the read and the alias silent: %v", d)
+	if got := countCode(d, "GN001"); got != 3 || len(d) != 3 {
+		t.Fatalf("want the two writes into s and the alias (GN001), the read and the write through the alias silent: %v", d)
 	}
 }
 
