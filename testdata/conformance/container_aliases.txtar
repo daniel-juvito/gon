@@ -1,8 +1,9 @@
 Checker fixtures of docs/rfc-container-aliases.md (accepted 2026-12-13). The want part lists "LINE CODE"
 for every diagnostic that the checker must report (empty: none). Written from the RFC,
-sections 3 to 6; no prototype checked them yet. Eight are pending-PR1 and red on v1.29.0
-(main 460f8bd), where every line is silent; CA-CLAIM-01, CA-SAFE-01 and CA-NEG-01 are enabled
-and silent before and after.
+sections 3 to 6. All 11 are enabled: the eight that were pending-PR1 (red on v1.29.0, where
+every line is silent) turned green with the implementation
+(internal/checker/container_aliases.gon); CA-CLAIM-01, CA-SAFE-01 and CA-NEG-01 stay silent
+before and after.
 
 -- CA-DROP-01/src --
 package p

@@ -19,13 +19,14 @@ They are read by `internal/conformance`.
   (S1 in #113, S2 and S3 in #114).
 - `element_writes.txtar` holds the `check` fixtures of `docs/rfc-element-writes.md`
   (accepted 2026-12-12): `EW-*`. All 14 are enabled: ten turned green with the
-  implementation, and `EW-SRC-01`, `EW-SWAP-01`, `EW-NEG-01` and `EW-NEG-02` stay silent.
+  implementation, and `EW-SRC-01`, `EW-SWAP-01`, `EW-NEG-01` and `EW-NEG-02` stay silent
+  on their writes (since container aliases, `EW-NEG-01` reports the alias itself, CA1).
 - `function_values.txtar` holds the `check` fixtures of `docs/rfc-function-values.md`
   (accepted 2026-12-13): `FV-*`. All 11 are enabled: nine turned green with the
   implementation, and `FV-CLAIM-01` and `FV-NEG-01` stay silent.
 - `container_aliases.txtar` holds the `check` fixtures of `docs/rfc-container-aliases.md`
-  (accepted 2026-12-13): `CA-*`. Eight are pending (`pending-PR1`); `CA-CLAIM-01`,
-  `CA-SAFE-01` and `CA-NEG-01` are enabled and stay silent.
+  (accepted 2026-12-13): `CA-*`. All 11 are enabled: eight turned green with the
+  implementation, and `CA-CLAIM-01`, `CA-SAFE-01` and `CA-NEG-01` stay silent.
 - The token-class table is in `internal/conformance/tokenclass_test.go`.
 - `pending-allowlist.txt` lists the entries whose status is `pending-PR…`. A test
   keeps it equal to the manifest, and a second test requires every pending entry

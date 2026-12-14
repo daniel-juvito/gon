@@ -404,8 +404,14 @@ func (c *Checker) funcValueCallIsNonNil(x ast.Expr) bool {
 // checkFuncValueMovesIn runs F3 over one declaration and puts what it reports in
 // line order among the diagnostics from start on, which keep their own order.
 func (c *Checker) checkFuncValueMovesIn(decl ast.Node, start int) {
+	c.insertInLineOrder(start, func() { c.checkFuncValueMoves(decl) })
+}
+
+// insertInLineOrder runs check and moves what it reports in among the diagnostics
+// from start on, in line order.
+func (c *Checker) insertInLineOrder(start int, check func()) {
 	before := len(c.diagnostics)
-	c.checkFuncValueMoves(decl)
+	check()
 	added := append([]*Diagnostic(nil), c.diagnostics[before:]...)
 	c.diagnostics = c.diagnostics[:before]
 	for _, d := range added {

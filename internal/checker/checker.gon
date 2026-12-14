@@ -140,6 +140,7 @@ func (c *Checker) walk() []*Diagnostic {
 	for _, decl := range c.file.Decls {
 		if _, ok := decl.(*ast.GenDecl); ok {
 			c.checkFuncValueMovesIn(decl, 0)
+			c.checkContainerMovesIn(decl, 0)
 		}
 	}
 	for _, decl := range c.file.Decls {
@@ -147,6 +148,7 @@ func (c *Checker) walk() []*Diagnostic {
 			start := len(c.diagnostics)
 			c.checkFuncDecl(d)
 			c.checkFuncValueMovesIn(d, start)
+			c.checkContainerMovesIn(d, start)
 		}
 	}
 	c.popScope()

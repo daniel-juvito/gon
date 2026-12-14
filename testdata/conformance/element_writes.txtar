@@ -3,7 +3,9 @@ for every diagnostic that the checker must report (empty: none). Written from th
 sections 3 to 5; the wants were checked against a local measuring prototype.
 All 14 are enabled: the ten that were pending-PR1 (red on v1.27.0) turned green with
 the implementation (internal/checker/element_writes.gon); EW-SRC-01, EW-SWAP-01,
-EW-NEG-01 and EW-NEG-02 stay silent before and after.
+EW-NEG-01 and EW-NEG-02 stay silent before and after. Since container aliases
+(docs/rfc-container-aliases.md), EW-NEG-01's line 14 is GN001: `var plain []*T = s`
+drops the contract of `s` (CA1); its writes stay silent.
 
 -- EW-IX-01/src --
 package p
@@ -269,6 +271,7 @@ func f(t []*T, m map[string]*T) {
 	_ = t
 }
 -- EW-NEG-01/want --
+14 GN001
 -- EW-NEG-02/src --
 package p
 

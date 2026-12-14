@@ -139,12 +139,16 @@ func f(g [][]!*T, t []*T, p *T, ints []int) {
 	g2 = [][]!*T{}
 	_ = g2
 }
-`)
+`, "GN001 cannot use g[0] ([]!*T) as []*T: a write through []*T could put nil into its non-nil elements; declare the place []!*T, or write []*T(g[0]) to drop the contract on purpose")
+	// Since container aliases (CA1), the alias `var u []*T = g[0]` is reported
+	// itself; the writes through u stay silent.
 }
 
 // A local's contract is fixed at its declaration (flow-insensitive).
+// Since container aliases, `u = s` is CA1 itself.
 func TestEW_ContractFixedAtDeclaration(t *testing.T) {
-	ewWant(t, "func f(t []*T, p *T) {\n\ts := []!*T{nn()}\n\tu := t\n\tu = s\n\tu[0] = p\n\ts[0] = p\n}\n", a2)
+	ewWant(t, "func f(t []*T, p *T) {\n\ts := []!*T{nn()}\n\tu := t\n\tu = s\n\tu[0] = p\n\ts[0] = p\n}\n",
+		"GN001 cannot use s ([]!*T) as []*T: a write through []*T could put nil into its non-nil elements; declare the place []!*T, or write []*T(s) to drop the contract on purpose", a2)
 }
 
 // The tuple form names the call, as for a `!` variable.
