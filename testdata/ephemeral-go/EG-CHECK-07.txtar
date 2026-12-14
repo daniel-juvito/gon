@@ -1,0 +1,40 @@
+EG1: the overlay gives types only; a contract error inside the import is not reported when the importer is checked
+
+-- cmd --
+check ./cmd/app
+-- want --
+exit 0
+diag cmd/app/main.gon:11 GW001
+-- cmd/app/main.gon --
+package main
+
+import (
+	"fmt"
+
+	"ex/internal/store"
+)
+
+func main() {
+	s := store.New("x")
+	if s == nil {
+		fmt.Println("never")
+	}
+	fmt.Println(s.Name())
+}
+-- go.mod --
+module ex
+
+go 1.21
+-- internal/store/store.gon --
+package store
+
+type Store struct{ name string }
+
+func New(name string) !*Store { return &Store{name: name} }
+
+func (s *Store) Name() string { return s.name }
+
+func broken() {
+	var p !*Store = nil
+	_ = p
+}

@@ -1,0 +1,44 @@
+EG2: an import that does not pass is reported and not written, and nothing is built
+
+-- cmd --
+build ./cmd/app
+-- want --
+exit 1
+diag cmd/app/main.gon:11 GW001
+diag internal/store/store.gon:10 GN001
+absent internal/store/store.go
+fresh cmd/app/main.go
+absent app
+-- cmd/app/main.gon --
+package main
+
+import (
+	"fmt"
+
+	"ex/internal/store"
+)
+
+func main() {
+	s := store.New("x")
+	if s == nil {
+		fmt.Println("never")
+	}
+	fmt.Println(s.Name())
+}
+-- go.mod --
+module ex
+
+go 1.21
+-- internal/store/store.gon --
+package store
+
+type Store struct{ name string }
+
+func New(name string) !*Store { return &Store{name: name} }
+
+func (s *Store) Name() string { return s.name }
+
+func broken() {
+	var p !*Store = nil
+	_ = p
+}

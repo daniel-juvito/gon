@@ -1,0 +1,66 @@
+Found while measuring (pre-existing, committed mode too): the contract of an import is read from a .gon its build constraint excludes, so New loses its ! and GW001 is lost
+
+-- cmd --
+check ./cmd/app
+-- want --
+exit 0
+diag cmd/app/main.gon:11 GW001
+same internal/store/store.go
+-- cmd/app/main.go --
+package main
+
+import (
+	"fmt"
+
+	"ex/internal/store"
+)
+
+func main() {
+	s := store.New("x")
+	if s == nil {
+		fmt.Println("never")
+	}
+	fmt.Println(s.Name())
+}
+-- cmd/app/main.gon --
+package main
+
+import (
+	"fmt"
+
+	"ex/internal/store"
+)
+
+func main() {
+	s := store.New("x")
+	if s == nil {
+		fmt.Println("never")
+	}
+	fmt.Println(s.Name())
+}
+-- go.mod --
+module ex
+
+go 1.21
+-- internal/store/store_never.gon --
+//go:build never
+
+package store
+
+func New(name string) *Store { return nil }
+-- internal/store/store.go --
+package store
+
+type Store struct{ name string }
+
+func New(name string) *Store { return &Store{name: name} }
+
+func (s *Store) Name() string { return s.name }
+-- internal/store/store.gon --
+package store
+
+type Store struct{ name string }
+
+func New(name string) !*Store { return &Store{name: name} }
+
+func (s *Store) Name() string { return s.name }

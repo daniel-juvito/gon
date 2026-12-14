@@ -1,0 +1,62 @@
+Unchanged: building a module whose .go are committed and in sync
+
+-- cmd --
+build ./cmd/app
+-- want --
+exit 0
+diag cmd/app/main.gon:11 GW001
+fresh internal/store/store.go
+fresh cmd/app/main.go
+-- cmd/app/main.go --
+package main
+
+import (
+	"fmt"
+
+	"ex/internal/store"
+)
+
+func main() {
+	s := store.New("x")
+	if s == nil {
+		fmt.Println("never")
+	}
+	fmt.Println(s.Name())
+}
+present app
+-- cmd/app/main.gon --
+package main
+
+import (
+	"fmt"
+
+	"ex/internal/store"
+)
+
+func main() {
+	s := store.New("x")
+	if s == nil {
+		fmt.Println("never")
+	}
+	fmt.Println(s.Name())
+}
+-- go.mod --
+module ex
+
+go 1.21
+-- internal/store/store.go --
+package store
+
+type Store struct{ name string }
+
+func New(name string) *Store { return &Store{name: name} }
+
+func (s *Store) Name() string { return s.name }
+-- internal/store/store.gon --
+package store
+
+type Store struct{ name string }
+
+func New(name string) !*Store { return &Store{name: name} }
+
+func (s *Store) Name() string { return s.name }

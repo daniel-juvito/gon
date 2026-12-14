@@ -1,0 +1,37 @@
+EG1: a module with no .go on disk; ./... checks every package against the .gon of its imports
+
+-- cmd --
+check ./...
+-- want --
+exit 0
+diag cmd/app/main.gon:11 GW001
+absent cmd/app/main.go
+absent internal/store/store.go
+-- cmd/app/main.gon --
+package main
+
+import (
+	"fmt"
+
+	"ex/internal/store"
+)
+
+func main() {
+	s := store.New("x")
+	if s == nil {
+		fmt.Println("never")
+	}
+	fmt.Println(s.Name())
+}
+-- go.mod --
+module ex
+
+go 1.21
+-- internal/store/store.gon --
+package store
+
+type Store struct{ name string }
+
+func New(name string) !*Store { return &Store{name: name} }
+
+func (s *Store) Name() string { return s.name }
