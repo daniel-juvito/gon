@@ -485,12 +485,17 @@ func TestDiagnosticSetTellsApartTwoOnOneLine(t *testing.T) {
 func TestConvertRemovesTheErrorsOfTheBinding(t *testing.T) {
 	root := scModule(t, "1.21", map[string]string{"main.gon": convSrc})
 	chdir(t, root)
-	// Since the binding (Part B) the original is rejected: buf = nil is GN001.
-	if exit, _, errOut := captureRun([]string{"check", "main.gon"}); exit != 1 || !strings.Contains(errOut, "bound non-nil by its initialiser") {
+	// Since Part B for reassigned locals (R1) the checker does not bind buf, because
+	// buf = nil breaks it: the original is accepted. convert still writes that in the
+	// source, and the rewrite changes no diagnostic.
+	if exit, _, errOut := captureRun([]string{"check", "main.gon"}); exit != 0 {
 		t.Fatalf("before: exit %d, stderr %q", exit, errOut)
 	}
 	if exit, _, errOut := captureRun([]string{"convert", "--write", "main.gon"}); exit != 0 {
 		t.Fatalf("convert: exit %d\n%s", exit, errOut)
+	}
+	if got := convRead(t, filepath.Join(root, "main.gon")); got != convWant {
+		t.Fatalf("not rewritten:\n%s", got)
 	}
 	if exit, _, errOut := captureRun([]string{"check", "main.gon"}); exit != 0 {
 		t.Fatalf("after: exit %d\n%s", exit, errOut)
@@ -546,8 +551,9 @@ func TestDiagnosticsChange(t *testing.T) {
 	}
 }
 
-// Statement coverage (docs/rfc-statement-coverage.md): a bound local broken inside a
-// switch, a select, a switch init, a comma-ok or a range assignment gets the GN001 with the hint, so gon convert
+// Statement coverage (docs/rfc-statement-coverage.md): a local broken inside a switch, a
+// select, a switch init, a comma-ok or a range assignment is not bound (R1 of
+// docs/rfc-part-b-reassigned.md), so the original is accepted; gon convert still
 // rewrites it and its gate accepts the rewrite.
 func TestConvertStatementCoverageShapes(t *testing.T) {
 	pre := "package main\n\ntype T struct{}\n\n"
@@ -561,7 +567,7 @@ func TestConvertStatementCoverageShapes(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			root := scModule(t, "1.21", map[string]string{"main.gon": pre + body + "\nfunc main() {}\n"})
 			chdir(t, root)
-			if exit, _, errOut := captureRun([]string{"check", "main.gon"}); exit != 1 || !strings.Contains(errOut, "bound non-nil by its initialiser") {
+			if exit, _, errOut := captureRun([]string{"check", "main.gon"}); exit != 0 {
 				t.Fatalf("before: exit %d, stderr %q", exit, errOut)
 			}
 			if exit, _, errOut := captureRun([]string{"convert", "--write", "main.gon"}); exit != 0 {

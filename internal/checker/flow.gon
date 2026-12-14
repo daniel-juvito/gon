@@ -172,6 +172,9 @@ func (c *Checker) reportOrdinaryFlowHint(expr ast.Expr, slot types.Type, hint st
 	if !warn {
 		return
 	}
+	if hint == "" {
+		hint = c.demotedHint(expr)
+	}
 	c.addError(expr.Pos(), "GN001", fmt.Sprintf(
 		"cannot use value of type %s as !%s; use (!%s)(x) to make an explicit claim",
 		c.typeString(src), c.typeString(slot), c.typeString(slot))+hint)

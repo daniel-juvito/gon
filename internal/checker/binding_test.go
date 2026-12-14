@@ -9,6 +9,9 @@ import (
 
 // Binding by inference (RFC Part B with gon convert, section 3): a local initialised by
 // a form that is certainly non-nil is a `!` variable, unless its address is taken.
+// Since Part B for reassigned locals (docs/rfc-part-b-reassigned.md), also unless a use
+// breaks it (R1): so these tests see a binding through x == nil (GW001) or a flow into
+// a ! slot, not through x = nil, which now keeps the local nilable.
 
 const bnPre = `package main
 
@@ -32,8 +35,15 @@ func bnMessage(diags []*Diagnostic, code string) string {
 	return ""
 }
 
+func TestBinding_AWriteKeepsAnInferredLocalNilable(t *testing.T) {
+	if diags := bnDiags(t, "func f(q *T) {\n\tx := &T{}\n\tx = nil\n\tx = q\n\t_ = x\n}\n"); len(diags) != 0 {
+		t.Fatalf("x = nil and x = q keep x nilable (R1): %v", diags)
+	}
+}
+
+// R2: a written claim (!T)(e) is never demoted; its errors keep the hint.
 func TestBinding_TheErrorSaysHowToKeepTheLocalNilable(t *testing.T) {
-	diags := bnDiags(t, "func f(q *T) {\n\tx := &T{}\n\tx = nil\n\tx = q\n\t_ = x\n}\n")
+	diags := bnDiags(t, "func f(q *T) {\n\tx := (!*T)(&T{})\n\tx = nil\n\tx = q\n\t_ = x\n}\n")
 	if got := countCode(diags, "GN001"); got != 2 {
 		t.Fatalf("want 2 GN001 (nil and an ordinary value): %v", diags)
 	}
@@ -75,19 +85,42 @@ func TestBinding_WhatIsNotBound(t *testing.T) {
 
 func TestBinding_WhatIsBound(t *testing.T) {
 	for name, body := range map[string]string{
-		"a composite literal":  "func f() { x := T{}; y := &x; y = nil; _ = y }\n",
-		"new":                  "func f() { x := new(T); x = nil; _ = x }\n",
-		"make":                 "func f() { x := make(map[string]int); x = nil; _ = x }\n",
-		"a function literal":   "func f() { x := func() {}; x = nil; _ = x }\n",
-		"append with elements": "func f(s []int) { x := append(s, 1); x = nil; _ = x }\n",
-		"an untyped var":       "func f() { var x = &T{}; x = nil; _ = x }\n",
-		"a type parameter":     "func f[E any]() { x := new(E); x = nil; _ = x }\n",
-		"a loop variable":      "func f() { for p := new(T); p != nil; p = nil { } }\n",
-		"a bound local":        "func f() { a := &T{}; b := a; b = nil; _ = b }\n",
-		"per position":         "func f() { a, b := &T{}, ord(); a = nil; b = nil; _, _ = a, b }\n",
+		"a composite literal":  "func f() { x := T{}; y := &x; if y == nil { } }\n",
+		"new":                  "func f() { x := new(T); if x == nil { } }\n",
+		"make":                 "func f() { x := make(map[string]int); if x == nil { } }\n",
+		"a function literal":   "func f() { x := func() {}; if x == nil { } }\n",
+		"append with elements": "func f(s []int) { x := append(s, 1); if x == nil { } }\n",
+		"an untyped var":       "func f() { var x = &T{}; if x == nil { } }\n",
+		"a type parameter":     "func f[E any]() { x := new(E); if x == nil { } }\n",
+		"a loop variable":      "func f() { for p := new(T); p != nil; { break } }\n",
+		"a bound local":        "func f() { a := &T{}; b := a; if b == nil { } }\n",
+		"per position":         "func f() { a, b := &T{}, ord(); if a == nil { }; if b == nil { } }\n",
 	} {
-		if diags := bnDiags(t, body); countCode(diags, "GN001") == 0 {
-			t.Errorf("%s: want a GN001, got %v", name, diags)
+		if diags := bnDiags(t, body); countCode(diags, "GW001") != 1 || len(diags) != 1 {
+			t.Errorf("%s: want one GW001, got %v", name, diags)
+		}
+	}
+}
+
+// R1 is the fixpoint of gon convert: a local that a use breaks is not bound, and a flow
+// of it into ! names the use (R3). A local initialised from such a local is not bound
+// either; no use of its own broke it, so its GN001 has no hint (at is "").
+func TestBinding_ALocalBrokenByAUseIsNotBound(t *testing.T) {
+	pre := "func use(p !*T) {}\n\n"
+	for name, c := range map[string]struct{ body, at string }{
+		"a write":          {"func f() {\n\tx := &T{}\n\tx = ord()\n\tuse(x)\n}\n", "11:2"},
+		"a tuple write":    {"func two() (*T, error) { return nil, nil }\n\nfunc f() {\n\tx := &T{}\n\tx, _ = two()\n\tuse(x)\n}\n", "13:2"},
+		"its address":      {"func f() {\n\tx := &T{}\n\tp := &x\n\t_ = p\n\tuse(x)\n}\n", ""},
+		"through a local":  {"func f() {\n\ta := &T{}\n\tx := a\n\ta = nil\n\tuse(x)\n}\n", ""},
+		"inside a closure": {"func f() {\n\tx := &T{}\n\tfunc() { x = ord() }()\n\tuse(x)\n}\n", "11:11"},
+	} {
+		diags := bnDiags(t, pre+c.body)
+		if countCode(diags, "GN001") != 1 || len(diags) != 1 {
+			t.Errorf("%s: want one GN001 on use(x), got %v", name, diags)
+			continue
+		}
+		if m := bnMessage(diags, "GN001"); c.at != "" && !strings.Contains(m, "is nilable: it is not bound by its initialiser because of its use at "+c.at) {
+			t.Errorf("%s: the message does not name the use at %s: %q", name, c.at, m)
 		}
 	}
 }
@@ -101,11 +134,11 @@ func TestBinding_ACallWithABangResultKeepsItsOwnRule(t *testing.T) {
 }
 
 func TestBinding_AppendOfASpreadKeepsTheRecognitionOfItsBase(t *testing.T) {
-	bound := bnDiags(t, "func f(s []int) { a := []int{1}; x := append(a, s...); x = nil; _ = x }\n")
-	if countCode(bound, "GN001") != 1 {
+	bound := bnDiags(t, "func f(s []int) { a := []int{1}; x := append(a, s...); if x == nil { } }\n")
+	if countCode(bound, "GW001") != 1 {
 		t.Fatalf("append(bound, s...) is bound: %v", bound)
 	}
-	ordinary := bnDiags(t, "func f(a, s []int) { x := append(a, s...); x = nil; _ = x }\n")
+	ordinary := bnDiags(t, "func f(a, s []int) { x := append(a, s...); if x == nil { } }\n")
 	if len(ordinary) != 0 {
 		t.Fatalf("append(ordinary, s...) binds nothing: %v", ordinary)
 	}

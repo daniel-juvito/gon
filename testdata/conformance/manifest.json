@@ -893,9 +893,10 @@
   "status": "enabled",
   "site": "internal/checker: bindsByInference (binding.gon)",
   "diagnostics": [
-   "GN001"
+   "GN001",
+   "GW001"
   ],
-  "note": "a local bound by the form of its initialiser (a literal, &, new, make, a function literal, append with an element, a slice of a recognised local, (!T)(x)) is a ! variable: x = nil is GN001; a slice of an ordinary slice binds nothing"
+  "note": "a local bound by the form of its initialiser (a literal, &, new, make, a function literal, append with an element, a slice of a recognised local) is a ! variable: x == nil is GW001; a slice of an ordinary slice binds nothing; a written claim (!T)(x) stays bound and x = nil is GN001 (Part B for reassigned locals, R2)"
  },
  {
   "id": "PB-02",
@@ -917,7 +918,7 @@
   "diagnostics": [
    "GN001"
   ],
-  "note": "on a bound local an ordinary value is GN001 (a = q, a = ord()), a recognised one is silent, a local initialised from a bound local is bound, a multi-value := binds per position, a tuple assignment into a bound local is GN001"
+  "note": "Part B for reassigned locals, R1: a local that an ordinary value (a = q, a = ord()) or nil reaches is not bound, so its flow into ! is GN001 even before the write (use(a)); a recognised value is silent; a local initialised from it is not bound either (use(c)); a multi-value := binds per position, and a tuple assignment keeps x nilable"
  },
  {
   "id": "PB-04",
@@ -926,10 +927,9 @@
   "status": "enabled",
   "site": "internal/checker: bindsByInference (binding.gon)",
   "diagnostics": [
-   "GN001",
    "GW001"
   ],
-  "note": "a closure that assigns nil to a captured bound local, the loop init and the if init bind, an inner := of the same name shadows the binding"
+  "note": "Part B for reassigned locals, R1: a closure that assigns nil to a captured local, and a loop post p = p.next, keep it nilable; the if init binds (GW001); an inner := of the same name shadows, and the outer z = nil keeps the outer z nilable"
  },
  {
   "id": "ST-SW-01",
@@ -981,9 +981,9 @@
   "status": "enabled",
   "site": "internal/checker: checkStmt (statement coverage)",
   "diagnostics": [
-   "GN001"
+   "GW001"
   ],
-  "note": "each case clause is its own scope: a local bound in one clause, an ordinary local of the same name in the next"
+  "note": "each case clause is its own scope: a local bound in one clause (its nil test is GW001), an ordinary local of the same name in the next"
  },
  {
   "id": "ST-TS-01",
@@ -1039,7 +1039,7 @@
   "diagnostics": [
    "GN001"
   ],
-  "note": "a local bound by Part B, written in a switch and in a select"
+  "note": "a written claim (!T)(e), never demoted (Part B for reassigned locals, R2), written in a switch and in a select"
  },
  {
   "id": "CK-01",
@@ -1081,7 +1081,7 @@
   "diagnostics": [
    "GN001"
   ],
-  "note": "comma-ok into a local bound by Part B carries the hint"
+  "note": "comma-ok into a written claim (!T)(e) carries the hint (Part B for reassigned locals, R2)"
  },
  {
   "id": "RA-01",
@@ -1092,7 +1092,7 @@
   "diagnostics": [
    "GN001"
   ],
-  "note": "range assignment into a ! local, a ! field, and a bound local"
+  "note": "range assignment into a ! local, a ! field, and a written claim (!T)(e)"
  },
  {
   "id": "RA-02",
@@ -1326,7 +1326,9 @@
   "kind": "check",
   "status": "enabled",
   "site": "internal/checker: element writes (checkAssignStmt, checkCallExpr); container_aliases.gon (checkContainerMoves)",
-  "diagnostics": ["GN001"],
+  "diagnostics": [
+   "GN001"
+  ],
   "note": "no element contract: writes into []*T, map[K]*T and a written []*T alias stay silent; the alias itself drops the contract of its value (CA1)"
  },
  {
@@ -1574,7 +1576,7 @@
   "id": "RB-TUPLE-01",
   "rfc": "Part B for reassigned locals, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
   "diagnostics": [],
   "note": "[]byte from make, then a multi-value assignment from an ordinary call (the most common pattern of the field report)"
@@ -1583,7 +1585,7 @@
   "id": "RB-TUPLE-02",
   "rfc": "Part B for reassigned locals, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
   "diagnostics": [],
   "note": "a pointer from the address of a field, then a multi-value assignment in a branch"
@@ -1592,7 +1594,7 @@
   "id": "RB-ORD-01",
   "rfc": "Part B for reassigned locals, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
   "diagnostics": [],
   "note": "a pointer, a slice literal, a make and a map literal, each reassigned from an ordinary call in a branch"
@@ -1601,7 +1603,7 @@
   "id": "RB-NIL-01",
   "rfc": "Part B for reassigned locals, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
   "diagnostics": [],
   "note": "a channel set to nil to turn off a select case, and the nil test of it"
@@ -1610,7 +1612,7 @@
   "id": "RB-LOOP-01",
   "rfc": "Part B for reassigned locals, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
   "diagnostics": [],
   "note": "a list walk whose loop variable starts from new and moves along next"
@@ -1619,7 +1621,7 @@
   "id": "RB-MOVE-01",
   "rfc": "Part B for reassigned locals, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
   "diagnostics": [
    "GN001"
@@ -1630,12 +1632,23 @@
   "id": "RB-CHAIN-01",
   "rfc": "Part B for reassigned locals, §3",
   "kind": "check",
-  "status": "pending-PR1",
+  "status": "enabled",
   "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
   "diagnostics": [
    "GN001"
   ],
   "note": "a local initialised from a local that a reassignment keeps nilable is not bound either"
+ },
+ {
+  "id": "RB-CHAIN-02",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "a local demoted only after another one is: x = y is recognised until y = ord() demotes y, so x is not bound either and use(x) is GN001 (the fixpoint, not one pass)"
  },
  {
   "id": "RB-KEEP-01",

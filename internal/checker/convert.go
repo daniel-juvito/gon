@@ -76,43 +76,13 @@ func (c *Checker) PlanConvert(cleanToOrig []int) ConvertPlan {
 	if c.info == nil {
 		return plan
 	}
-	bang := c.convertDeclaredBang()
-	cands := c.convertCandidates(bang)
-
-	// Fixpoint: a candidate stays bound until a use of it breaks; breaking one can make
-	// another stop being a candidate (it was initialised from the first), or break
-	// (it was assigned from the first).
-	bound := make(map[types.Object]bool)
-	for _, cd := range cands {
-		bound[cd.obj] = true
-	}
-	demoted := make(map[types.Object]bool)
-	uses := c.convertUses(cands)
-	for changed := true; changed; {
-		changed = false
-		for _, cd := range cands {
-			if !bound[cd.obj] {
-				continue
-			}
-			// No longer a candidate: its initialiser stopped being a recognised source.
-			if !c.convertRecognised(cd.rhs, bang, bound) {
-				bound[cd.obj] = false
-				changed = true
-				continue
-			}
-			if c.convertBreaks(cd, uses[cd.obj], bang, bound) {
-				bound[cd.obj] = false
-				demoted[cd.obj] = true
-				changed = true
-			}
-		}
-	}
+	cands, bound, demoted := c.partBFixpoint()
 	for _, cd := range cands {
 		if bound[cd.obj] {
 			plan.Bound++
 			continue
 		}
-		if !demoted[cd.obj] {
+		if _, was := demoted[cd.obj]; !was {
 			continue
 		}
 		text, ok := c.convertTypeText(cd.obj.Type())
@@ -144,6 +114,64 @@ func (c *Checker) PlanConvert(cleanToOrig []int) ConvertPlan {
 	// they were found (an outer one first), which a stable sort preserves.
 	sort.SliceStable(plan.Edits, func(i, j int) bool { return plan.Edits[i].Offset < plan.Edits[j].Offset })
 	return plan
+}
+
+// partBFixpoint computes, once per file, which candidates of Part B stay bound: a
+// candidate stays bound until a use of it breaks; breaking one can make another stop
+// being a candidate (it was initialised from the first), or break (it was assigned
+// from the first). demoted maps a candidate that a use broke to the position of the
+// first use that broke it. The checker binds only what stays bound (RFC Part B for
+// reassigned locals, R1), and gon convert rewrites what was demoted.
+func (c *Checker) partBFixpoint() ([]convertCandidate, map[types.Object]bool, map[types.Object]token.Pos) {
+	if c.partB != nil {
+		return c.partB.cands, c.partB.bound, c.partB.demoted
+	}
+	bang := c.convertDeclaredBang()
+	cands := c.convertCandidates(bang)
+	bound := make(map[types.Object]bool)
+	for _, cd := range cands {
+		bound[cd.obj] = true
+	}
+	demoted := make(map[types.Object]token.Pos)
+	uses := c.convertUses(cands)
+	for changed := true; changed; {
+		changed = false
+		for _, cd := range cands {
+			if !bound[cd.obj] {
+				continue
+			}
+			// No longer a candidate: its initialiser stopped being a recognised source.
+			if !c.convertRecognised(cd.rhs, bang, bound) {
+				bound[cd.obj] = false
+				changed = true
+				continue
+			}
+			// A local whose initialiser is a written claim (!T)(e) is never demoted: the
+			// author wrote the `!`, so a later nil or ordinary value stays an error (R2).
+			if c.isWrittenClaim(cd.rhs) {
+				continue
+			}
+			if at, broken := c.convertBreaks(cd, uses[cd.obj], bang, bound); broken {
+				bound[cd.obj] = false
+				demoted[cd.obj] = at
+				changed = true
+			}
+		}
+	}
+	c.partB = &partBResult{cands: cands, bound: bound, demoted: demoted}
+	return cands, bound, demoted
+}
+
+// isWrittenClaim reports whether e, parentheses ignored, is a conversion to a `!` type.
+func (c *Checker) isWrittenClaim(e ast.Expr) bool {
+	call, ok := unparenExpr(e).(*ast.CallExpr)
+	return ok && c.isConversionToBang(call)
+}
+
+type partBResult struct {
+	cands   []convertCandidate
+	bound   map[types.Object]bool
+	demoted map[types.Object]token.Pos
 }
 
 // ApplyConvert returns src with the edits of a plan applied.
@@ -380,25 +408,27 @@ func (c *Checker) convertUses(cands []convertCandidate) map[types.Object][]conve
 // range or of a multi-value assignment, or it is assigned `nil` or a value that is not a
 // recognised source of its own type (`x = append(x, ...)` and `x = x[a:b]` are, by the
 // rules of append and of the slice expression).
-func (c *Checker) convertBreaks(cd convertCandidate, uses []convertUse, bang, bound map[types.Object]bool) bool {
+func (c *Checker) convertBreaks(cd convertCandidate, uses []convertUse, bang, bound map[types.Object]bool) (token.Pos, bool) {
 	for _, u := range uses {
 		switch u.kind {
-		case "addr", "range", "tuple":
-			return true
+		case "addr":
+			return u.lhs.Pos() - 1, true // the position of the &
+		case "range", "tuple":
+			return u.lhs.Pos(), true
 		case "assign":
 			if isNilIdent(unparenExpr(u.rhs)) {
-				return true
+				return u.lhs.Pos(), true
 			}
 			if !c.convertRecognised(u.rhs, bang, bound) {
-				return true
+				return u.lhs.Pos(), true
 			}
 			rt := c.staticTypeOf(u.rhs)
 			if rt == nil || !types.Identical(rt, cd.obj.Type()) {
-				return true
+				return u.lhs.Pos(), true
 			}
 		}
 	}
-	return false
+	return token.NoPos, false
 }
 
 // convertTypeText writes a type as it can be written in this file: a type of this

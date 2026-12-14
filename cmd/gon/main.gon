@@ -385,9 +385,9 @@ Commands:
   scan         check existing Go: the .go files of a directory (or dir/...)
                as gon check would check them as .gon, read-only; a .go next
                to a .gon of the same name is the .gon's output and is skipped
-  convert      keep a local nilable where the binding of x := e would break it:
-               rewrites x := e to x := (T)(e); prints the diff, --write applies it
-               (unlike fmt and transpile, the default does not write)
+  convert      optional: write in the source the locals that the checker already
+               keeps nilable, x := e becomes x := (T)(e); prints the diff, --write
+               applies it (unlike fmt and transpile, the default does not write)
   lsp          run the language server over stdio
   transpile    emit clean Go source (.go next to the input); a directory
                (or dir/...) is checked as one package and written only if it
