@@ -28,8 +28,8 @@ by the checker.** A path that is neither is a backdoor. `(!T)(x)` is a door, not
 
 | Path | Example | Result |
 |---|---|---|
-| a container with an element contract, through an alias | `var b []*int = a` (`a` is `[]!*int`), then `b[0] = nil` | accepted; `a[0]` is nil. The same for `map[K]!*V` |
-| a container back into an element contract | `var c []!*int = b` | accepted |
+| a container with an element contract, through an alias | `var b []*int = a` (`a` is `[]!*int`), then `b[0] = nil` | **GN001 since container aliases (CA1, unreleased)** on `var b []*int = a`; was accepted. Also `map[K]!*V`, an argument, a result, a field, a send and nested levels |
+| a container back into an element contract | `var c []!*int = b` | **GN001 since container aliases (CA2, unreleased)**; was accepted |
 | elements created by `make` | `make([]!*T, 3)` | **GN002 since v1.23.0 (rule B)**; was accepted. A reslice over the capacity (`make([]!*T, 0, 3)` then `s[:3]`) stays accepted: a known limit |
 | a fixed array at its zero value | `var arr [3]!*T` | **GN002 since v1.23.0 (rule A)**; was accepted. Also `new([N]!E)`, a named array type through any chain, a struct field of one |
 | a write to a map element | `m["a"] = nil` (`map[string]!*T`) | **GN001 since v1.28.0 (element writes, W1)**; was accepted. Also `m[k] = ord()` |
@@ -67,6 +67,8 @@ from a closed channel, a map miss or `make([]S, n)`. A different kind of gap, no
 
 **Function values** (`docs/rfc-function-values.md`, ACCEPTED on 2026-12-13; implemented in #124, released in v1.29.0) close the row "a function value" of 2.2 and, from the points above, a function value from a variable or a field and a parameter contract of a function value. The row "an interface whose method result is `!T`" stays open: matching a method set against an interface is not a function value move.
 
+**Container aliases** (`docs/rfc-container-aliases.md`, ACCEPTED on 2026-12-13; implemented in #131, not released) close the two alias rows of 2.2 and the P1 point "a write through an alias". It is the container part of §4 (Layer 2): the element levels of slices, arrays, maps, channels and pointers to arrays are invariant when a container moves, and only an array copied by value may drop its own level. Inner pointer levels, generics and `.gna` nested contracts stay open.
+
 ## 3. The principle behind 2.2
 
 A non-nil contract is safe for a value that is only read: `!T` may flow into `T` (a subtype). It is not safe for a **place that can be written through an alias** (a slice, a map, the
@@ -102,13 +104,13 @@ Each point is a question with one answer: is there a diagnostic, yes or no. *Tes
 | named result with a bare `return`; with `nil`, an ordinary value or a recognised source assigned first; several return paths | bare return tested: silent; the rest not tested |
 | zero values: `var arr [N]!*T`, `make([]!*T, n)` | tested: silent. `var x !*T` is GN002 (2.1) |
 | `make([]!*T, n, cap)`, `make(map[K]!*T)`, a struct with a nested contracted array or container | not tested |
-| contract lost and restored: `[]!*T` to `[]*T` to `[]!*T` | tested: silent in both directions |
+| contract lost and restored: `[]!*T` to `[]*T` to `[]!*T` | **GN001 in both directions since container aliases (unreleased)**; was silent |
 
 **P1, propagation**
 
 | Point | State |
 |---|---|
-| a write through an alias: slice, map | tested: silent. Through a parameter, a returned pointer, a method receiver, a closure | not tested |
+| a write through an alias: slice, map | **closed by container aliases (unreleased)**: the move into the alias is GN001 (CA1), also into a parameter, a result, a method receiver through a variable, a closure called in place and a function value. A container of another package, a generic container and the address of an element stay open |
 | `append(s, ord())`, `append(s, nil)`, `s[i] = ord()` | `append(s, nil)` and `s[i] = ord()` tested: silent; `append(s, ord())` not tested |
 | `range` over a slice into `!T`; over a map; over a channel; a channel receive | slice and receive tested: GN001; map and channel not tested |
 | index, selector, dereference, nested dereference, type assertion, type switch, tuple assignment, a short declaration with several variables, parentheses | not tested (except what the Part A conformance harness already covers) |

@@ -8,7 +8,7 @@
 `docs/rfc-ecosystem-contract-expansion.md`  
 **Date:** 2026-09-06  
 **Accepted:** 2026-09-07 (owner review; E1–E12 locked, O1/O4/O5 deferred)  
-**Amended by:** `docs/rfc-element-writes.md` (accepted 2026-12-12; implemented in #118, released in v1.28.0): E2, E7, I1, I6 and §7.6. A later write into an element of a container whose type carries the contract is checked; the notes marked *Amended* below say what changed.
+**Amended by:** `docs/rfc-element-writes.md` (accepted 2026-12-12; implemented in #118, released in v1.28.0): E2, E7, I1, I6 and §7.6. A later write into an element of a container whose type carries the contract is checked; the notes marked *Amended* below say what changed. Also amended by `docs/rfc-container-aliases.md` (accepted 2026-12-13; implemented in #131, not released): E2, E7 and §7.6, a container keeps its element contract when it moves.
 
 ## 1. Summary
 
@@ -38,7 +38,8 @@ RFC; that remains ordinary Go and is not tracked (I1). The same holds through an
 alias: `!T` flows into `T` silently, so `var u []*T = s; u[0] = nil` is accepted and
 changes the element of `s` (checked on v1.22.0). Closing it would need the container
 types to be invariant in their element contract; that is not part of this RFC (see
-`docs/backlog.md`).
+`docs/backlog.md`). *Amended:* container aliases (`docs/rfc-container-aliases.md`) make
+the element levels invariant when a container moves, so `var u []*T = s` is GN001.
 
 **Normative principle:**
 
@@ -138,6 +139,7 @@ It does **not** mean:
 **LOCKED.** Construction-time only.
 
 *Amended (`docs/rfc-element-writes.md`):* an element contract also binds a write into an element place of a container whose type carries it (`s[i] = v`, `m[k] = v`, `append`, `copy`, spread, `clear` on a slice). It is still not a guarantee for writes through a name whose type has no `!` (`var u []*T = s; u[0] = nil`).
+*Amended (`docs/rfc-container-aliases.md`):* such a name can no longer be made implicitly: `var u []*T = s` is GN001 (CA1), and so is the reverse move (CA2). Only an explicit conversion, `[]*T(s)`, drops the contract.
 
 ### E3 — Outermost binding remains compositional
 
@@ -239,6 +241,8 @@ populate elements that could be checked.
 **LOCKED.** Consistent with Type Coverage C6.
 
 *Amended (`docs/rfc-element-writes.md`):* `append(s, ...)` is a place where each element is checked (W2). `s[i]`, `s[i:j]` and `append` still produce no element source, except an element read into another element place (Q2: a swap).
+
+*Amended (`docs/rfc-container-aliases.md`):* a conversion to a container type is an explicit drop (`[]*T(s)`) or an explicit claim (`([]!*T)(b)`); it never moves a contract implicitly. Moving a container without a conversion keeps its element contract (CA1, CA2).
 
 ### E8 — `.gna` representation
 
@@ -471,8 +475,8 @@ var y []!I = []!I{someInterface}    // OK — ordinary / non-nil interface value
 s := []!*T{&T{}}
 s[0] = nil                       // GN001 since v1.28.0 (was: no diagnostic)
 s = append(s, nil)               // GN001 since v1.28.0 (was: no diagnostic)
-var u []*T = s                   // no diagnostic: !T flows into T (a subtype), and []!*T and []*T are one Go type
-u[0] = nil                       // no diagnostic: a write through the alias; s[0] is now nil
+var u []*T = s                   // GN001 since container aliases (CA1, docs/rfc-container-aliases.md); was no diagnostic
+u[0] = nil                       // no diagnostic: u's own type has no contract; the move above is reported
 for _, p := range s {            // p is ordinary *T
     _ = p
 }
