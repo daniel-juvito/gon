@@ -15,6 +15,7 @@ import (
 	"github.com/daniel-juvito/gon/internal/checker"
 	"github.com/daniel-juvito/gon/internal/preproc"
 	"github.com/daniel-juvito/gon/transpiler"
+	"golang.org/x/tools/go/packages"
 )
 
 // Directory form of `transpile` and `build` (v1.12 / M9,
@@ -66,6 +67,12 @@ func runEmitDir(cmd string, operands []string) int {
 		return 2
 	}
 
+	// build: the main-module .gon packages the target imports are checked and
+	// written too, so go build never compiles a missing or stale .go (EG2).
+	if cmd == "build" {
+		targets = append(targets, importClosure(targets)...)
+	}
+
 	exit := 0
 	checkedDirs := make(map[string]bool)
 	for _, t := range orderByDependencies(targets) {
@@ -94,6 +101,71 @@ func runEmitDir(cmd string, operands []string) int {
 	}
 	fmt.Printf("built: %s\n", pkg)
 	return 0
+}
+
+// importClosure returns, for `gon build <dir>` (EG2, docs/rfc-ephemeral-go.md
+// §4), a target for every package of the main module that the targets import,
+// directly or not, that has non-test .gon files and is not a target already.
+// The closure comes from one load of the targets with the module overlay (EG1),
+// so it follows build constraints and GOFLAGS as the build will; packages of
+// nested modules and of other modules are not added. A target is named by its
+// path relative to the working directory, so its diagnostics read as the
+// operand's do (`../lib` from a subdirectory). When the closure cannot be loaded, nothing is added and the
+// run goes as before.
+func importClosure(targets []checkTarget) []checkTarget {
+	if len(targets) == 0 {
+		return nil
+	}
+	have := make(map[string]bool, len(targets))
+	var patterns []string
+	for _, t := range targets {
+		a, err := filepath.Abs(t.path)
+		if err != nil {
+			return nil
+		}
+		a = filepath.Clean(a)
+		have[a] = true
+		patterns = append(patterns, a)
+	}
+	root := findGoModRoot(patterns[0])
+	if root == "" {
+		return nil
+	}
+	cfg := &packages.Config{
+		Mode: packages.NeedName | packages.NeedFiles | packages.NeedImports |
+			packages.NeedDeps | packages.NeedModule,
+		Dir:     root,
+		Overlay: checker.ModuleOverlay(root),
+		Tests:   false,
+	}
+	pkgs, err := packages.Load(cfg, patterns...)
+	if err != nil {
+		return nil
+	}
+	wd, _ := os.Getwd()
+	var out []checkTarget
+	packages.Visit(pkgs, nil, func(p *packages.Package) {
+		if p.Module == nil || !p.Module.Main || p.Dir == "" {
+			return
+		}
+		dir := filepath.Clean(p.Dir)
+		if have[dir] {
+			return
+		}
+		have[dir] = true
+		names, err := gonFilesIn(dir)
+		if err != nil || len(names) == 0 {
+			return
+		}
+		path := dir
+		if wd != "" {
+			if rel, err := filepath.Rel(wd, dir); err == nil {
+				path = rel
+			}
+		}
+		out = append(out, checkTarget{path: path, dir: true})
+	})
+	return out
 }
 
 // goPackageArg turns an operand into something `go build` reads as a directory
