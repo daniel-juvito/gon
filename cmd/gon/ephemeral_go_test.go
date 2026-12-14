@@ -25,8 +25,8 @@ import (
 //	diag PATH:LINE C  a diagnostic; the set of diag lines must be exact
 //	fresh PATH        PATH exists and is what gon transpiles its .gon to
 //	same PATH         PATH is byte for byte the fixture's file (not rewritten)
-//	absent PATH       PATH does not exist after the command
-//	present PATH      PATH exists after the command (a built binary)
+//	absent PATH       PATH (nor PATH.exe) does not exist after the command
+//	present PATH      PATH (or PATH.exe) exists after the command (a built binary)
 //
 // testdata/ephemeral-go/pending.txt lists the fixtures that wait for the
 // implementation. A pending fixture must NOT hold on the current code, so a
@@ -128,11 +128,12 @@ func runEgFixture(t *testing.T, fx egFixture) []string {
 		case "diag":
 			wantDiags = append(wantDiags, arg)
 		case "absent":
-			if exists(p) {
+			if exists(p) || exists(p+".exe") {
 				failed = append(failed, w)
 			}
 		case "present":
-			if !exists(p) {
+			// go build names a binary app.exe on Windows
+			if !exists(p) && !exists(p+".exe") {
 				failed = append(failed, w)
 			}
 		case "same":
