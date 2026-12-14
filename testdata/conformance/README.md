@@ -27,6 +27,9 @@ They are read by `internal/conformance`.
 - `container_aliases.txtar` holds the `check` fixtures of `docs/rfc-container-aliases.md`
   (accepted 2026-12-13): `CA-*`. All 11 are enabled: eight turned green with the
   implementation, and `CA-CLAIM-01`, `CA-SAFE-01` and `CA-NEG-01` stay silent.
+- `part_b_reassigned.txtar` holds the `check` fixtures of `docs/rfc-part-b-reassigned.md`
+  (accepted 2026-12-14): `RB-*`. Seven are pending-PR1 (red on v1.30.0); `RB-KEEP-01`,
+  `RB-CLAIM-01` and `RB-DECL-01` are enabled and stay as they are.
 - The token-class table is in `internal/conformance/tokenclass_test.go`.
 - `pending-allowlist.txt` lists the entries whose status is `pending-PR…`. A test
   keeps it equal to the manifest, and a second test requires every pending entry
