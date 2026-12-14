@@ -1,0 +1,38 @@
+EG2: build with no .go on disk writes the target and the main-module packages it imports, then builds
+
+-- cmd --
+build ./cmd/app
+-- want --
+exit 0
+diag cmd/app/main.gon:11 GW001
+fresh cmd/app/main.go
+fresh internal/store/store.go
+present app
+-- cmd/app/main.gon --
+package main
+
+import (
+	"fmt"
+
+	"ex/internal/store"
+)
+
+func main() {
+	s := store.New("x")
+	if s == nil {
+		fmt.Println("never")
+	}
+	fmt.Println(s.Name())
+}
+-- go.mod --
+module ex
+
+go 1.21
+-- internal/store/store.gon --
+package store
+
+type Store struct{ name string }
+
+func New(name string) !*Store { return &Store{name: name} }
+
+func (s *Store) Name() string { return s.name }

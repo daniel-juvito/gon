@@ -1,0 +1,43 @@
+EG2: a package the target does not import is not written
+
+-- cmd --
+build ./cmd/app
+-- want --
+exit 0
+diag cmd/app/main.gon:11 GW001
+fresh cmd/app/main.go
+fresh internal/store/store.go
+absent internal/other/other.go
+present app
+-- cmd/app/main.gon --
+package main
+
+import (
+	"fmt"
+
+	"ex/internal/store"
+)
+
+func main() {
+	s := store.New("x")
+	if s == nil {
+		fmt.Println("never")
+	}
+	fmt.Println(s.Name())
+}
+-- go.mod --
+module ex
+
+go 1.21
+-- internal/other/other.gon --
+package other
+
+func Other() int { return 1 }
+-- internal/store/store.gon --
+package store
+
+type Store struct{ name string }
+
+func New(name string) !*Store { return &Store{name: name} }
+
+func (s *Store) Name() string { return s.name }
