@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.30.0] — 2026-12-14
 
 **Possibly breaking, by design (R1).** `docs/rfc-container-aliases.md` (accepted 2026-12-13, with the owner's answers to Q1 to Q5), CA1 to CA3 as one change. An element contract (`[]!*T`, `map[K]!*V`, `[N]!*T`) is kept when a container moves: a slice, a map, a pointer to an array and a channel share their elements with every name they move to, so every such name must carry the same contract. It amends the element-contract RFC (v1.7, E7 and §7.6) and closes the two alias rows of the register's §2.2. No new diagnostic code: GN001.
 

@@ -367,7 +367,7 @@ every such site. See [docs/rfc-part-b-binding-and-convert.md](docs/rfc-part-b-bi
 - External packages via `.gna` + module-aware `go/packages`
 - Local, non-flow-sensitive checks only
 - Function values (v1.29): a `!` in a function type (`func(!*T)`, `func() !*T`) binds every value of that type. A call through a function value checks its `!` parameters and trusts its `!` results, and moving a function value into a function place it could break is GN001 (a `!` result the value lacks, a `!` parameter the place lacks)
-- Container aliases (unreleased): an element contract is kept when a container moves. A container with an element contract moved into a place without it (`var u []*T = s`, an argument, a result, a field, a send) is GN001, and so is the reverse; a conversion written at the site (`[]*T(s)`, `([]!*T)(b)`) drops or claims on purpose
+- Container aliases (v1.30): an element contract is kept when a container moves. A container with an element contract moved into a place without it (`var u []*T = s`, an argument, a result, a field, a send) is GN001, and so is the reverse; a conversion written at the site (`[]*T(s)`, `([]!*T)(b)`) drops or claims on purpose
 - Element writes (v1.28): a write into an element of a container whose type carries an element contract (`s[i] = v`, `m[k] = v`, `append`, `copy`, spread) is checked as a `!` place, and `clear` on such a slice is GN002
 - Every statement (v1.27): `switch`, type `switch`, `select` and labeled statements are checked like any other, with Go's scopes for an init and a clause; a comma-ok or `range =` assignment into a `!` place is GN001
 - Annotated return positions as non-nil sources at immediate use sites (v1.1)
@@ -388,7 +388,7 @@ every such site. See [docs/rfc-part-b-binding-and-convert.md](docs/rfc-part-b-bi
   fixed-array element zero-fill (GN002); construction-time only, not a
   lifetime invariant (v1.7). Later writes through the container's own
   type are checked too (element writes, v1.28), and a move to another name keeps the
-  contract (container aliases, unreleased): `var b []*T = a` with `a []!*T` is GN001.
+  contract (container aliases, v1.30): `var b []*T = a` with `a []!*T` is GN001.
   **Known limit:** containers of another package, generic containers and interfaces
   carry no element contract, and the address of an element (`p := &a[0]; *p = nil`)
   is not followed

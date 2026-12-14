@@ -8,7 +8,7 @@
 `docs/rfc-ecosystem-contract-expansion.md`  
 **Date:** 2026-09-06  
 **Accepted:** 2026-09-07 (owner review; E1–E12 locked, O1/O4/O5 deferred)  
-**Amended by:** `docs/rfc-element-writes.md` (accepted 2026-12-12; implemented in #118, released in v1.28.0): E2, E7, I1, I6 and §7.6. A later write into an element of a container whose type carries the contract is checked; the notes marked *Amended* below say what changed. Also amended by `docs/rfc-container-aliases.md` (accepted 2026-12-13; implemented in #131, not released): E2, E7 and §7.6, a container keeps its element contract when it moves.
+**Amended by:** `docs/rfc-element-writes.md` (accepted 2026-12-12; implemented in #118, released in v1.28.0): E2, E7, I1, I6 and §7.6. A later write into an element of a container whose type carries the contract is checked; the notes marked *Amended* below say what changed. Also amended by `docs/rfc-container-aliases.md` (accepted 2026-12-13; implemented in #131, released in v1.30.0): E2, E7 and §7.6, a container keeps its element contract when it moves.
 
 ## 1. Summary
 
