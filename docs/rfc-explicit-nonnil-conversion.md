@@ -894,7 +894,10 @@ runners; no figure for users outside them; the effect on a Part B world was not 
     enforcement gap; the hint is an ergonomic addition to be evaluated once users
     have met the inference rule, possibly as a hint severity if Protocol v1 and
     the tooling support one. If it is kept, its code, wording, severity and
-    editor effect need a formal decision.
+    editor effect need a formal decision. *Closed by the owner on 2026-12-13: GW007
+    is not built (the GN001 hint of Part B recommends `var x T = ...` to keep a local
+    nilable, so the hint would warn on that idiom; 0 sites measured in the three
+    repositories). C14 stands as written.*
 12. **Release shape.** Whether and how each part ships (alone, number, date) is the
    owner's decision.
 
