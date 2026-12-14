@@ -137,7 +137,13 @@ func CheckPackage(dir string, files []PackageFile, resolver gna.Resolver) (*Pack
 		// A .go file (gon scan) is its own overlay: its source is checked as it is.
 		return filepath.Clean(filepath.Join(dirAbs, base))
 	}
-	overlay := make(map[string][]byte, len(sorted))
+	// In a module, every main-module .gon is overlaid as its .go (EG1), so an
+	// import is type-checked from its current .gon; the package's own files are
+	// added after and win.
+	var overlay map[string][]byte = make(map[string][]byte, len(sorted))
+	if inModule {
+		overlay = ModuleOverlay(root)
+	}
 	for _, f := range sorted {
 		overlay[overlayPath(f)] = f.Clean
 	}
@@ -180,6 +186,7 @@ func CheckPackage(dir string, files []PackageFile, resolver gna.Resolver) (*Pack
 	if err != nil {
 		return nil, fmt.Errorf("loading package %s: %w", dir, err)
 	}
+	setMembership(resolver, pkgs)
 	var loaderIgnored []string // in a module: .gon files the go command lists in IgnoredFiles
 	if inModule && len(pkgs) > 0 {
 		// Keep only the .gon files the go command put in the package.
