@@ -85,7 +85,7 @@ There is no `"info"`, `"hint"`, or numeric severity.
 
 | Value       | Meaning                          |
 |-------------|----------------------------------|
-| `gon-check` | Produced by the Gon checker      |
+| `gon-check` | Produced by the Gon checker (`gon check`, and `gon scan` on `.go` files) |
 | `gon-vet`   | Alias path / historical synonym  |
 
 Implementations of v1 must not emit arbitrary internal strings as `source`.
