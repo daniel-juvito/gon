@@ -1569,5 +1569,106 @@
   "site": "internal/checker/container_aliases.gon (checkContainerMoves)",
   "diagnostics": [],
   "note": "Q4 and section 7: out of scope, silent before and after: an interface, a generic function"
+ },
+ {
+  "id": "RB-TUPLE-01",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [],
+  "note": "[]byte from make, then a multi-value assignment from an ordinary call (the most common pattern of the field report)"
+ },
+ {
+  "id": "RB-TUPLE-02",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [],
+  "note": "a pointer from the address of a field, then a multi-value assignment in a branch"
+ },
+ {
+  "id": "RB-ORD-01",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [],
+  "note": "a pointer, a slice literal, a make and a map literal, each reassigned from an ordinary call in a branch"
+ },
+ {
+  "id": "RB-NIL-01",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [],
+  "note": "a channel set to nil to turn off a select case, and the nil test of it"
+ },
+ {
+  "id": "RB-LOOP-01",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [],
+  "note": "a list walk whose loop variable starts from new and moves along next"
+ },
+ {
+  "id": "RB-MOVE-01",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "the error moves to the flow into the ! slot, before or after the reassignment, closures included"
+ },
+ {
+  "id": "RB-CHAIN-01",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "pending-PR1",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "a local initialised from a local that a reassignment keeps nilable is not bound either"
+ },
+ {
+  "id": "RB-KEEP-01",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [
+   "GW001"
+  ],
+  "note": "a local whose every assignment is a recognised source stays bound: its nil test is GW001"
+ },
+ {
+  "id": "RB-CLAIM-01",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [
+   "GN001",
+   "GW001"
+  ],
+  "note": "a written claim (!T)(e) as the initialiser is never kept nilable: nil into it is GN001 and its nil test GW001"
+ },
+ {
+  "id": "RB-DECL-01",
+  "rfc": "Part B for reassigned locals, §3",
+  "kind": "check",
+  "status": "enabled",
+  "site": "internal/checker: bindsByInference (binding.gon), partBFixpoint (convert.gon)",
+  "diagnostics": [
+   "GN001"
+  ],
+  "note": "a local declared !T is unchanged: an ordinary value or nil into it is GN001"
  }
 ]
