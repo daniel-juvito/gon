@@ -153,6 +153,12 @@ file.gon:20:8: warning GW001: x is non-nil; comparison with nil is always false
 
 Positions refer to the Gon source (`.gon`), not generated `.go`.
 
+An application does not have to commit the generated `.go`: CI can write it with
+`gon transpile ./...` or `gon build ./cmd/app` from the `.gon` alone (unreleased).
+[Applications without generated `.go`](docs/apps-without-generated-go.md) says
+what to put in `.gitignore`, what CI runs, and why a library still commits its
+`.go`.
+
 ### Checking a package
 
 `gon check file.gon` checks that file **alone**: it is placed in a synthetic
