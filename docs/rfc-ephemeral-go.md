@@ -1,6 +1,6 @@
 # RFC: Apps without committed generated `.go`
 
-**Status: ACCEPTED as a design decision (2026-12-14), with the owner's answers to Q1–Q7 as recommended in §10 ("Ambil semua").** Acceptance approves the design only. It does not approve an implementation, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's.
+**Status: ACCEPTED as a design decision (2026-12-14), with the owner's answers to Q1–Q7 as recommended in §10 ("Ambil semua").** Acceptance approves the design only. It does not approve an implementation, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **Implemented:** EG1 and §6 in #140, EG2 in #143, EG3 in #145; released in v1.31.0.
 **Measured against:** gon `main` 8572ac0 (v1.30.0), Go 1.27.0, on a two-package module (`internal/store` and `cmd/app`, both `.gon`). No prototype of the change; the feasibility of the overlay was measured with `go/packages` and `go build/test/vet -overlay` directly (§2.3).
 
 ## 1. Summary

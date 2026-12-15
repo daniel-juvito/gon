@@ -2,8 +2,8 @@
 
 An application repository can commit only its `.gon` sources and let CI write
 the `.go` with `gon transpile` or `gon build`. This page says when that works,
-what to ignore, and what CI and local development need. It needs a Gon release
-newer than v1.30.0 (`docs/rfc-ephemeral-go.md`, EG1 and EG2): with v1.30.0 and
+what to ignore, and what CI and local development need. It needs Gon
+v1.31.0 or newer (`docs/rfc-ephemeral-go.md`, EG1 and EG2): with v1.30.0 and
 older, a package whose imports have no `.go` on disk does not type-check.
 
 ## When to use it
@@ -67,7 +67,7 @@ compares `.gon` and `.go` is needed, because the `.go` is always written fresh.
   with:
     go-version-file: go.mod
 - name: Install gon
-  run: go install github.com/daniel-juvito/gon/cmd/gon@<version>   # a pinned release newer than v1.30.0
+  run: go install github.com/daniel-juvito/gon/cmd/gon@v1.31.0   # pin a release, v1.31.0 or newer
 - name: No generated .go committed
   run: ./scripts/check-no-generated-go.sh   # the step above, saved as a script
 - run: gon check ./...

@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.31.0] — 2026-12-15
 
 **Fewer errors; one kind of GN001 moves.** `docs/rfc-part-b-reassigned.md` (accepted 2026-12-14, with the owner's answers to Q1 to Q5), R1 to R3 as one change (#141). It amends Part B (`docs/rfc-part-b-binding-and-convert.md` §3 and §6): a local is bound `!` by its initialiser only when no use breaks it. No new diagnostic code.
 
