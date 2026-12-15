@@ -2,7 +2,7 @@
 
 **Status: ACCEPTED as a design decision (2026-12-14, the owner), with the five recommended answers of §8.** The acceptance is a design
 decision only: the implementation, the merge and the release each need their own go-ahead, and the release number and date are the owner's.
-**Implemented in #141** (R1 to R3; `RB-*` enabled, `RB-CHAIN-02` added); not released.
+**Implemented in #141** (R1 to R3; `RB-*` enabled, `RB-CHAIN-02` added); released in v1.31.0.
 **Amends:** `docs/rfc-part-b-binding-and-convert.md` §3 (the rule), §6 (the hint) and §9 (the alternative "bind everything and let
 the author fix the errors", which §3 still is for a local that is reassigned). Related: `docs/backlog.md`, `testdata/conformance/part_b_reassigned.txtar`.
 **Measured against:** gon v1.30.0 (`main` 8572ac0), `gon-examples@6a9efa3`, `gon-vscode@c2ca458`.

@@ -113,7 +113,7 @@ gon check file.gon
 gon check ./internal/foo
 gon check ./...           # every directory below here that holds .gon files
 
-# check existing Go without converting it, read-only (unreleased)
+# check existing Go without converting it, read-only (v1.31)
 gon scan ./...            # .go files as gon check would check them as .gon
 
 # format in place (preserves !)
@@ -154,7 +154,7 @@ file.gon:20:8: warning GW001: x is non-nil; comparison with nil is always false
 Positions refer to the Gon source (`.gon`), not generated `.go`.
 
 An application does not have to commit the generated `.go`: CI can write it with
-`gon transpile ./...` or `gon build ./cmd/app` from the `.gon` alone (unreleased).
+`gon transpile ./...` or `gon build ./cmd/app` from the `.gon` alone (v1.31).
 [Applications without generated `.go`](docs/apps-without-generated-go.md) says
 what to put in `.gitignore`, what CI runs, and why a library still commits its
 `.go`.
@@ -352,7 +352,7 @@ that states the contract on `U`. In a type position a run of `!` is one `!` (`go
 writes `!T`); `!!x` in an expression is still the Go double negation. See
 [docs/rfc-explicit-nonnil-conversion.md](docs/rfc-explicit-nonnil-conversion.md).
 
-### Binding by inference (v1.26, reassigned locals unreleased)
+### Binding by inference (v1.26, reassigned locals v1.31)
 
 A local declared by `x := e` or `var x = e` (no written type) is a `!` variable when `e` is certainly non-nil
 (a literal, `&operand`, `new`, `make`, `append` with an element, a slice of such a value, a `!` name or field)
