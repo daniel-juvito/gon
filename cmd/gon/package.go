@@ -158,11 +158,12 @@ func gonFilesIn(dir string) ([]string, error) {
 
 // packageOutcome is what checking one package contributes to the invocation.
 type packageOutcome struct {
-	protocol   []protocolDiagnostic
-	hasErrors  bool
-	anyDiag    bool
-	typeErrors []string
-	invalid    []checker.InvalidFile
+	protocol    []protocolDiagnostic
+	hasErrors   bool
+	hasWarnings bool
+	anyDiag     bool
+	typeErrors  []string
+	invalid     []checker.InvalidFile
 }
 
 // reportInvalidFiles prints, one line each and in file order, the .gon files
@@ -296,6 +297,8 @@ func checkPackageDir(t checkTarget, jsonOut bool, source string) (out packageOut
 			out.anyDiag = true
 			if d.IsError() {
 				out.hasErrors = true
+			} else {
+				out.hasWarnings = true
 			}
 			if jsonOut {
 				out.protocol = append(out.protocol, toProtocolDiagnostic(d, fileAbs, source, srcByPath[f.Path]))

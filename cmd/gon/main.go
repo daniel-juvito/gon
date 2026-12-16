@@ -2,8 +2,9 @@
 //
 // Exit codes:
 //
-//	0  success (warnings alone do not fail)
-//	1  checker error, Go type error, or build failure
+//	0  success (warnings alone do not fail, except under --strict)
+//	1  checker error, Go type error, or build failure; with --strict (check,
+//	   vet, scan), also a warning
 //	2  usage / invalid arguments / missing input / a package or module that
 //	   cannot be loaded
 //	3  internal failure (test-only injection)
@@ -223,7 +224,8 @@ func runCheck(cmd string, args []string) int {
 		return 3
 	}
 
-	jsonOut, files, err := parseCheckArgs(args)
+	flags, files, err := parseCheckArgs(args)
+	jsonOut := flags.json
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "gon: %v\n", err)
 		return 2
@@ -237,6 +239,7 @@ func runCheck(cmd string, args []string) int {
 	source := protocolSourceFor(cmd)
 	var allProtocol []protocolDiagnostic
 	hasErrors := false
+	hasWarnings := false
 	anyDiag := false
 	typeErr := false
 
@@ -259,6 +262,7 @@ func runCheck(cmd string, args []string) int {
 			}
 			checkedDirs[t.path] = true
 			hasErrors = hasErrors || out.hasErrors
+			hasWarnings = hasWarnings || out.hasWarnings
 			anyDiag = anyDiag || out.anyDiag
 			allProtocol = append(allProtocol, out.protocol...)
 			if reportInvalidFiles(out.invalid) {
@@ -329,6 +333,8 @@ func runCheck(cmd string, args []string) int {
 			anyDiag = true
 			if d.IsError() {
 				hasErrors = true
+			} else {
+				hasWarnings = true
 			}
 			if jsonOut {
 				allProtocol = append(allProtocol, toProtocolDiagnostic(d, fileAbs, source, src))
@@ -360,19 +366,13 @@ func runCheck(cmd string, args []string) int {
 			fmt.Fprintf(os.Stderr, "gon: write json: %v\n", err)
 			return 3
 		}
-		if hasErrors || typeErr {
-			return 1
-		}
-		return 0
+		return checkExitCode(hasErrors, typeErr, hasWarnings, flags.strict)
 	}
 
-	if hasErrors || typeErr {
-		return 1
-	}
-	if !anyDiag {
+	if !anyDiag && !hasErrors && !typeErr {
 		fmt.Println("ok")
 	}
-	return 0
+	return checkExitCode(hasErrors, typeErr, hasWarnings, flags.strict)
 }
 
 func usage() {
@@ -396,12 +396,14 @@ Commands:
   version      print version
   help         show this message
 
-Flags (check/vet):
+Flags (check/vet/scan):
   --json       emit Diagnostic Protocol v1 JSON on stdout
+  --strict     exit 1 when the output holds any warning; the diagnostics
+               themselves (code, severity, --json) are unchanged
 
 Exit codes:
-  0  success (warnings alone do not fail the process)
-  1  checker / type / build failure
+  0  success (warnings alone do not fail the process, except under --strict)
+  1  checker / type / build failure, or a warning under --strict
   2  usage / invalid arguments / missing input / a package or module that
      cannot be loaded (also a file whose go.mod is found but whose module
      cannot be loaded)

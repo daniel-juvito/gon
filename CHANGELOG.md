@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+**Additive.** `--strict` for `gon check`, `gon vet` and `gon scan` (#148), as decided by the owner on 2026-12-13 (`docs/backlog.md`) and, for `scan`, by SC4 of `docs/rfc-gon-scan.md`. Without the flag nothing changes.
+
+- **Any warning makes exit 1.** With `--strict`, a run whose output holds a warning diagnostic (GW001 to GW005, and any later code) exits 1, as it would on an error. A run with no diagnostic, or with only the go command's "matched no packages" message, still exits 0.
+- **Only the exit code changes.** `code` and `severity` stay as they are in the human lines and in `--json`, so the editor and other consumers read the same diagnostics. Diagnostic Protocol v1 §7 gains the exception to "Warnings alone never produce exit 1"; `schemaVersion` stays `1`.
+- **Where.** `gon check`, its alias `gon vet`, and `gon scan`; the flag may come before or after the operands. `lsp`, `transpile`, `build` and `convert` do not take it.
+- **Measured.** gon's own `.gon` packages give no diagnostic, so `gon check --strict ./...` passes on this repository; the dogfood gate can use it once its pinned release has the flag.
+
 ## [1.31.0] — 2026-12-15
 
 **Fewer errors; one kind of GN001 moves.** `docs/rfc-part-b-reassigned.md` (accepted 2026-12-14, with the owner's answers to Q1 to Q5), R1 to R3 as one change (#141). It amends Part B (`docs/rfc-part-b-binding-and-convert.md` §3 and §6): a local is bound `!` by its initialiser only when no use breaks it. No new diagnostic code.

@@ -179,18 +179,46 @@ func protocolSourceFor(cmd string) string {
 	}
 }
 
-func parseCheckArgs(args []string) (jsonOut bool, files []string, err error) {
+func parseCheckArgs(args []string) (flags checkFlags, files []string, err error) {
 	for _, a := range args {
-		if a == "--json" {
-			jsonOut = true
+		switch a {
+		case "--json":
+			flags.json = true
+			continue
+		case "--strict":
+			flags.strict = true
 			continue
 		}
 		if stringsHasPrefixDash(a) {
-			return false, nil, fmt.Errorf("unknown flag: %s", a)
+			return checkFlags{}, nil, fmt.Errorf("unknown flag: %s", a)
 		}
 		files = append(files, a)
 	}
-	return jsonOut, files, nil
+	return flags, files, nil
+}
+
+// checkFlags are the flags of gon check, gon vet and gon scan.
+//
+// --strict (decided 2026-12-13, docs/backlog.md) makes exit 1 when the output
+// holds any warning diagnostic (GW001 to GW005, and any later code). Only the
+// exit code changes: code and severity stay as they are in the human lines and
+// in --json (Diagnostic Protocol v1 §7).
+type checkFlags struct {
+	json   bool
+	strict bool
+}
+
+// checkExitCode is the exit code of a check, vet or scan run that reached the
+// end: 1 on an error diagnostic or a Go type error, and under --strict also on
+// a warning diagnostic; 0 otherwise.
+func checkExitCode(hasErrors, typeErr, hasWarnings, strict bool) int {
+	if hasErrors || typeErr {
+		return 1
+	}
+	if strict && hasWarnings {
+		return 1
+	}
+	return 0
 }
 
 func stringsHasPrefixDash(s string) bool {

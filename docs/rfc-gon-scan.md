@@ -1,6 +1,6 @@
 # RFC: `gon scan`, a read-only check of existing Go code
 
-**Status: ACCEPTED as a design decision (2026-12-14), with the owner's answers to Q1–Q6 as recommended in §8 ("Ambil").** Acceptance approves the design only. It does not approve an implementation, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **Implemented in #136** (SC1 to SC3; SC4 waits for `--strict`); released in v1.31.0. The CLI tests that pin the design are in `cmd/gon/scan_test.go`.
+**Status: ACCEPTED as a design decision (2026-12-14), with the owner's answers to Q1–Q6 as recommended in §8 ("Ambil").** Acceptance approves the design only. It does not approve an implementation, a merge, a version or a release; each needs its own go-ahead, and the release number and date are the owner's. **Implemented in #136** (SC1 to SC3; released in v1.31.0) and **#148** (SC4, with `--strict` itself; unreleased). The CLI tests that pin the design are in `cmd/gon/scan_test.go`.
 **Measured against:** gon `main` 8572ac0 (v1.30.0), `gon-examples@6a9efa3`, `gon-vscode@c2ca458`, and three public Go modules (`spf13/cobra@27be414`, `gin-gonic/gin@c46982b`, `helm/helm@3d66be1`), with a prototype on a local branch (§7). Nothing was pushed.
 
 ## 1. Summary
@@ -27,7 +27,7 @@ It checks the `.go` files of each package **as they are**, with the same checker
 | **SC1** | a new command `scan`; `check` and `vet` are unchanged | Q1 |
 | **SC2** | what a package contributes: non-test `.gon`, plus non-test `.go` that is not a `.gon`'s output and not generated | Q2, Q3 |
 | **SC3** | operands, discovery, exit codes and `--json` are those of `gon check` | Q4, Q6 |
-| **SC4** | `--strict` (decided 2026-12-13, not built) applies to `scan` too | Q5 |
+| **SC4** | `--strict` (decided 2026-12-13, built in #148) applies to `scan` too | Q5 |
 
 ## 2. How `.go` is handled today
 

@@ -116,6 +116,9 @@ gon check ./...           # every directory below here that holds .gon files
 # check existing Go without converting it, read-only (v1.31)
 gon scan ./...            # .go files as gon check would check them as .gon
 
+# fail on warnings too, for CI (check, vet and scan; output unchanged)
+gon check --strict ./...
+
 # format in place (preserves !)
 gon fmt file.gon
 
@@ -140,8 +143,8 @@ Exit codes:
 
 | Code | Meaning |
 |------|---------|
-| 0 | success (warnings alone do not fail) |
-| 1 | checker error, Go type error, or build failure |
+| 0 | success (warnings alone do not fail, except under `--strict`) |
+| 1 | checker error, Go type error, or build failure; under `--strict` (`check`, `vet`, `scan`), also any warning |
 | 2 | usage / invalid arguments |
 
 Diagnostics go to **stderr**. Format:
