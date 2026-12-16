@@ -158,12 +158,12 @@ func gonFilesIn(dir string) ([]string, error) {
 
 // packageOutcome is what checking one package contributes to the invocation.
 type packageOutcome struct {
-	protocol   []protocolDiagnostic
+	protocol    []protocolDiagnostic
 	hasErrors   bool
 	hasWarnings bool
 	anyDiag     bool
 	typeErrors  []string
-	invalid    []checker.InvalidFile
+	invalid     []checker.InvalidFile
 }
 
 // reportInvalidFiles prints, one line each and in file order, the .gon files
