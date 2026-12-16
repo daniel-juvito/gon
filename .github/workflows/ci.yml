@@ -93,7 +93,7 @@ jobs:
   gon-sources:
     runs-on: ubuntu-latest
     env:
-      GON_VERSION: v1.31.0
+      GON_VERSION: v1.32.0
     steps:
       - uses: actions/checkout@v4
 
@@ -114,13 +114,14 @@ jobs:
         run: scripts/check-gon-sources.sh
 
       - name: Gon's own sources satisfy their contracts
-        # A warning does not fail `gon check` (exit 0), so the output is read:
-        # any diagnostic, GW006 included, is a failure of this gate.
+        # --strict (v1.32) makes any diagnostic, warnings included, exit 1.
+        # The output is still read, so a message that is not a diagnostic
+        # (such as a pattern that matched no packages) fails the gate too.
         run: |
-          out=$(gon check ./... 2>&1) || { echo "$out"; exit 1; }
+          out=$(gon check --strict ./... 2>&1) || { echo "$out"; exit 1; }
           echo "$out"
           if [ "$out" != "ok" ]; then
-            echo "gon check ./... must print exactly ok"
+            echo "gon check --strict ./... must print exactly ok"
             exit 1
           fi
 
