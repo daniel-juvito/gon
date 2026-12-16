@@ -116,7 +116,7 @@ gon check ./...           # every directory below here that holds .gon files
 # check existing Go without converting it, read-only (v1.31)
 gon scan ./...            # .go files as gon check would check them as .gon
 
-# fail on warnings too, for CI (check, vet and scan; output unchanged)
+# fail on warnings too, for CI (check, vet and scan; output unchanged) (v1.32)
 gon check --strict ./...
 
 # format in place (preserves !)

@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.32.0] — 2026-12-16
 
 **Additive.** `--strict` for `gon check`, `gon vet` and `gon scan` (#148), as decided by the owner on 2026-12-13 (`docs/backlog.md`) and, for `scan`, by SC4 of `docs/rfc-gon-scan.md`. Without the flag nothing changes.
 
