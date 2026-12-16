@@ -198,8 +198,8 @@ config.gna   (relatedInformation pointing at the contract declaration)
 
 | Exit | Meaning                                      | JSON envelope |
 |------|----------------------------------------------|---------------|
-| 0    | Check completed; no contract error and no Go type-checking error | Produced; `diagnostics` may contain only warnings or be empty |
-| 1    | Check completed; at least one contract error diagnostic **or** a Go type-checking error | Produced when emission is reached; `diagnostics` contains the contract diagnostics Gon produced, which may be empty (see below). The one exit 1 with no envelope is the file-mode pre-check parse failure |
+| 0    | Check completed; no contract error and no Go type-checking error (under `--strict`, also no warning) | Produced; `diagnostics` may contain only warnings or be empty |
+| 1    | Check completed; at least one contract error diagnostic **or** a Go type-checking error (under `--strict`, also a warning diagnostic) | Produced when emission is reached; `diagnostics` contains the contract diagnostics Gon produced, which may be empty (see below). The one exit 1 with no envelope is the file-mode pre-check parse failure |
 | 2    | Invocation / configuration / input error, including a package that cannot be loaded | May be absent (checker never entered protocol production) |
 | 3    | Internal / compiler failure                  | Not required; consumers must not rely on diagnostics when exit = 3 |
 
@@ -218,6 +218,8 @@ stderr. Consequently:
 - A contract error diagnostic always implies exit 1; exit 1 does **not** imply
   that `diagnostics` holds an error.
 - Exit 0 means neither a contract error nor a Go type-checking error was found.
+- Under `--strict`, exit 1 with `diagnostics` holding only warnings is the
+  usual case of a warning-only run; the warnings keep `"severity": "warning"`.
 
 #### Failures, envelope and exit code
 
@@ -390,7 +392,19 @@ Examples:
 | A `.gon` excluded by build constraints (not checked) | as the rest of the package |
 | Controlled internal failure   | 3    |
 
-Warnings alone never produce exit 1.
+Warnings alone never produce exit 1, except under `--strict`.
+
+### `--strict`
+
+`gon check`, `gon vet` and `gon scan` take `--strict` (decided 2026-12-13,
+`docs/backlog.md`): a run that reaches the end with at least one warning
+diagnostic (GW001 to GW005, and any later code) exits 1, as it would on an
+error. Nothing else changes: `code`, `severity` and every other field are the
+same in the human lines and in the JSON document, and the exit codes 2 and 3
+keep their meaning. A message that is not a Diagnostic (such as the warning that
+a pattern matched no packages in the build) does not count. The flag is an
+addition, not a reassignment of an exit code: without it, exit codes are as
+above, and `schemaVersion` stays `1`.
 
 ### Internal failure injection
 

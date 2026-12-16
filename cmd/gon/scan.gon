@@ -25,7 +25,7 @@ import (
 // by the .gon, as in `gon check`. *_test.go, generated files
 // ("// Code generated ... DO NOT EDIT.") and vendor/testdata/_x/.x directories
 // are not checked; generated files still give their types to the package.
-// Nothing is written. Exit codes and --json are those of `gon check`.
+// Nothing is written. Exit codes, --json and --strict are those of `gon check`.
 
 // scanFile is one source scan checks: a .gon (preprocessed) or a plain .go.
 type scanFile struct {
@@ -34,7 +34,8 @@ type scanFile struct {
 }
 
 func runScan(args []string) int {
-	jsonOut, ops, err := parseCheckArgs(args)
+	flags, ops, err := parseCheckArgs(args)
+	jsonOut := flags.json
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "gon: %v\n", err)
 		return 2
@@ -83,7 +84,7 @@ func runScan(args []string) int {
 	}
 
 	var allProtocol []protocolDiagnostic
-	hasErrors, anyDiag, typeErr := false, false, false
+	hasErrors, hasWarnings, anyDiag, typeErr := false, false, false, false
 	matched := make(map[string]bool)
 	for _, t := range targets {
 		files, err := scanFilesIn(t.dir)
@@ -122,6 +123,7 @@ func runScan(args []string) int {
 			matched[t.pattern] = true
 		}
 		hasErrors = hasErrors || out.hasErrors
+		hasWarnings = hasWarnings || out.hasWarnings
 		anyDiag = anyDiag || out.anyDiag
 		allProtocol = append(allProtocol, out.protocol...)
 		if reportInvalidFiles(out.invalid) {
@@ -150,10 +152,7 @@ func runScan(args []string) int {
 	} else if !anyDiag && !hasErrors && !typeErr {
 		fmt.Println("ok")
 	}
-	if hasErrors || typeErr {
-		return 1
-	}
-	return 0
+	return checkExitCode(hasErrors, typeErr, hasWarnings, flags.strict)
 }
 
 // scanPackage checks files (all in dir) as one package and reports their
@@ -203,6 +202,8 @@ func scanPackage(dir string, files []scanFile, byPattern, jsonOut bool) (out pac
 			out.anyDiag = true
 			if d.IsError() {
 				out.hasErrors = true
+			} else {
+				out.hasWarnings = true
 			}
 			if jsonOut {
 				out.protocol = append(out.protocol, toProtocolDiagnostic(d, fileAbs, protocolSourceFor("scan"), srcByPath[f.Path]))
