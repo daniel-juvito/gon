@@ -263,10 +263,20 @@ func (c *Checker) probeReturn(ret *ast.ReturnStmt) {
 	}
 	n := len(c.currentFuncReturns)
 	for i := 0; i < n; i++ {
+		key := fmt.Sprintf("%s#r%d", c.probeFn, i)
 		if c.currentFuncReturns[i] {
+			// Already `!` (written, or applied by the gate): only where its operands
+			// are, so that an error there is given back to it.
+			switch {
+			case len(ret.Results) == 0:
+				c.probe.blame(c.posKey(ret.Pos()), key)
+			case len(ret.Results) == 1 && n > 1:
+				c.probe.blame(c.posKey(ret.Results[0].Pos()), key)
+			case i < len(ret.Results):
+				c.probe.blame(c.posKey(ret.Results[i].Pos()), key)
+			}
 			continue
 		}
-		key := fmt.Sprintf("%s#r%d", c.probeFn, i)
 		var slot types.Type
 		if i < len(c.currentFuncResultTypes) {
 			slot = c.currentFuncResultTypes[i]
