@@ -395,7 +395,9 @@ Commands:
   annotate     write the ! that gon proves (results, parameters, fields of a
                .gon or .go): the whole module is checked again with them first;
                prints the diff and the positions that are only claims, --write
-               applies it (a .go that gets a ! becomes a .gon of the same name)
+               applies it (a .go that gets a ! becomes a .gon of the same name);
+               --json prints the report, --facts what a model or a person reads,
+               --suggestions file.json gates outside suggestions the same way
   lsp          run the language server over stdio
   transpile    emit clean Go source (.go next to the input); a directory
                (or dir/...) is checked as one package and written only if it
