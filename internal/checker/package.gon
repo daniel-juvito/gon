@@ -60,6 +60,9 @@ type PackageResult struct {
 	// v1: no code, no range (go/build gives no position), so they never reach
 	// the JSON envelope; the command reports them on stderr and exits 1.
 	InvalidFiles []InvalidFile
+	// Probe is what gon annotate learns from the walk (annotate_probe.gon), set
+	// only when the package was checked by CheckPackages with Probe.
+	Probe *AnnotateProbe
 }
 
 // InvalidFile is a .gon file whose //go:build line go/build cannot evaluate.
@@ -113,6 +116,10 @@ type packageShared struct {
 // package errors that the loader reports are NOT errors here: they are in
 // PackageResult.TypeErrors, next to the contract diagnostics.
 func CheckPackage(dir string, files []PackageFile, resolver gna.Resolver) (*PackageResult, error) {
+	return checkPackage(dir, files, resolver, false)
+}
+
+func checkPackage(dir string, files []PackageFile, resolver gna.Resolver, probe bool) (*PackageResult, error) {
 	if len(files) == 0 {
 		return nil, fmt.Errorf("no .gon files to check")
 	}
@@ -187,11 +194,42 @@ func CheckPackage(dir string, files []PackageFile, resolver gna.Resolver) (*Pack
 		return nil, fmt.Errorf("loading package %s: %w", dir, err)
 	}
 	setMembership(resolver, pkgs)
+	var pkg *packages.Package
+	if len(pkgs) > 0 {
+		pkg = pkgs[0]
+	}
+	return finishPackage(loadedPackage{
+		dir: dir, dirAbs: dirAbs, inModule: inModule, sorted: sorted,
+		invalid: invalid, invalidFiles: invalidFiles, overlay: overlay,
+		overlayPath: overlayPath, fset: fset, resolver: resolver, probe: probe,
+	}, pkg)
+}
+
+// loadedPackage is what finishPackage needs of a package whose load is done.
+type loadedPackage struct {
+	dir, dirAbs  string
+	inModule     bool
+	sorted       []PackageFile
+	invalid      []string
+	invalidFiles []InvalidFile
+	overlay      map[string][]byte
+	overlayPath  func(PackageFile) string
+	fset         *token.FileSet
+	resolver     gna.Resolver
+	probe        bool // gon annotate: collect an AnnotateProbe (annotate_probe.gon)
+}
+
+// finishPackage checks the files of one loaded package: pkg is the loader's
+// package for lp.dirAbs (nil when the loader returned none).
+func finishPackage(lp loadedPackage, pkg *packages.Package) (*PackageResult, error) {
+	dir, dirAbs, inModule, sorted := lp.dir, lp.dirAbs, lp.inModule, lp.sorted
+	invalid, invalidFiles, overlay, overlayPath := lp.invalid, lp.invalidFiles, lp.overlay, lp.overlayPath
+	fset, resolver := lp.fset, lp.resolver
 	var loaderIgnored []string // in a module: .gon files the go command lists in IgnoredFiles
-	if inModule && len(pkgs) > 0 {
+	if inModule && pkg != nil {
 		// Keep only the .gon files the go command put in the package.
-		kept, excluded := splitIgnored(sorted, overlayPath, pkgs[0].IgnoredFiles)
-		if len(kept) == 0 && len(pkgs[0].GoFiles) == 0 && len(pkgs[0].CompiledGoFiles) == 0 {
+		kept, excluded := splitIgnored(sorted, overlayPath, pkg.IgnoredFiles)
+		if len(kept) == 0 && len(pkg.GoFiles) == 0 && len(pkg.CompiledGoFiles) == 0 {
 			// Every .gon is ignored and no other Go file is in the build: the
 			// package has no source for this configuration.
 			return nil, &ExcludedError{Dir: dir, Files: excluded}
@@ -199,10 +237,9 @@ func CheckPackage(dir string, files []PackageFile, resolver gna.Resolver) (*Pack
 		loaderIgnored = excluded
 		sorted = kept
 	}
-	if len(pkgs) == 0 || pkgs[0].TypesInfo == nil || pkgs[0].Types == nil {
+	if pkg == nil || pkg.TypesInfo == nil || pkg.Types == nil {
 		return nil, fmt.Errorf("loading package %s: no type information", dir)
 	}
-	pkg := pkgs[0]
 
 	byPath := make(map[string]*ast.File, len(pkg.Syntax))
 	shared := &packageShared{
@@ -320,8 +357,17 @@ func CheckPackage(dir string, files []PackageFile, resolver gna.Resolver) (*Pack
 		c.collect()
 	}
 	res := &PackageResult{TypeErrors: invalid, InvalidFiles: invalidFiles}
+	var probe *AnnotateProbe
+	if lp.probe {
+		probe = newAnnotateProbe(pkg)
+		res.Probe = probe
+	}
 	for i, c := range checkers {
+		c.probe = probe
 		fd := FileDiagnostics{Path: checked[i].Path, Diagnostics: c.walk()}
+		if probe != nil {
+			c.probeFile()
+		}
 		if checked[i].CleanToOrig != nil {
 			plan := c.PlanConvert(checked[i].CleanToOrig)
 			fd.Plan = &plan

@@ -59,7 +59,7 @@ func run(args []string) int {
 	}
 
 	switch cmd {
-	case "check", "vet", "scan", "transpile", "build", "fmt", "lsp", "convert":
+	case "check", "vet", "scan", "transpile", "build", "fmt", "lsp", "convert", "annotate":
 		// ok
 	default:
 		fmt.Fprintf(os.Stderr, "gon: unknown command: %s\n", cmd)
@@ -82,6 +82,10 @@ func run(args []string) int {
 
 	if cmd == "scan" {
 		return runScan(args[1:])
+	}
+
+	if cmd == "annotate" {
+		return runAnnotate(args[1:])
 	}
 
 	// check / vet: support --json and multiple file operands.
@@ -388,6 +392,10 @@ Commands:
   convert      optional: write in the source the locals that the checker already
                keeps nilable, x := e becomes x := (T)(e); prints the diff, --write
                applies it (unlike fmt and transpile, the default does not write)
+  annotate     write the ! that gon proves (results, parameters, fields of a
+               .gon or .go): the whole module is checked again with them first;
+               prints the diff and the positions that are only claims, --write
+               applies it (a .go that gets a ! becomes a .gon of the same name)
   lsp          run the language server over stdio
   transpile    emit clean Go source (.go next to the input); a directory
                (or dir/...) is checked as one package and written only if it

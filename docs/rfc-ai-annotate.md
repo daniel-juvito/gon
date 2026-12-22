@@ -1,7 +1,7 @@
 # RFC: `gon annotate`, suggested `!` that gon proves, flags or rejects
 
 **Status: ACCEPTED as a design decision (2026-12-21, the owner), with the nine recommended answers of §8.** The acceptance is a design decision only: the
-implementation, the merge, a version and a release each need their own go-ahead. Written after the owner's question
+implementation, the merge, a version and a release each need their own go-ahead. **Implemented (not released):** AN0, AN1, AN2 and AN4, with no AI (Q2); see §12. AN3 (`--facts`, `--suggestions`) is the next change. Written after the owner's question
 (2026-12-20: should gon have a tool that converts Go to Gon with AI help, and is it needed?).
 **Amends:** answer 5 of `docs/rfc-part-b-binding-and-convert.md` §8 ("no `!` is proposed for parameters, results or fields"), for a new command only; `gon convert` is unchanged.
 **Measured against:** gon v1.32.0 (`main` 40c8adf) and three public modules used by earlier RFCs: `gin-gonic/gin@c46982b`, `helm/helm@3d66be1`, `prometheus/client_golang@ed651d3`,
@@ -311,3 +311,21 @@ gon trusts.
 
 Accepting this RFC approves the design only. The implementation would be at least two pull requests (AN0+AN2+AN4 with `gon annotate`, then AN3's protocol),
 each with its own go-ahead; the version and the date of a release are the owner's.
+
+## 12. Implementation notes (AN0, AN1, AN2, AN4)
+
+- **The probe.** `internal/checker/annotate_probe.gon` records, during the walk, the operands of every `return`, call argument, composite literal and field write against the
+  positions that carry no `!` yet, with `probeAccepts`: the predicates of `checkReturnStmt`, `checkCallExpr` and the field checks (nil, D3b/D3d for interfaces,
+  `flowOutcome` for the other kinds). An AST pass counts the operands it expects; a position whose operands the walk did not all see is not vouched for.
+- **The fixpoint and the gate are one loop.** A round checks the module with the current set; if a new error appears, the positions it is attributed to are rejected
+  for good and the round is repeated; otherwise the positions the probe now vouches for are added. A rejected position's dependents then fail their own probe or
+  their own check in the next round. An error the probe cannot place drops the last batch of its package (none was needed on the measured modules).
+- **In memory.** An annotated file is never written during the gate: the checked package gets the `!` offsets, and every other package reads the annotated source
+  through `gna.SourceResolver.Virtual`. The clean Go does not change, so the module overlay and the types do not either.
+- **Fields need more than the checker.** `make([]S, n)`, a map lookup and a channel receive give a zero `S` with no construction that the checker sees (GN002 does not
+  cover them), so a struct held by value in a slice, a map, a channel or a type argument anywhere in the module only has claims. This is a gap of the checker for
+  hand-written `!` fields too, recorded here for the backdoor register.
+- **Receivers** are not proposed: the checker does not check the receiver of a call against a `!` receiver, so it could only be a claim.
+- **Attribution** uses positions, not messages: the probe records where each operand of each position is (`Blame`), the constructions (`GN002`), the nil comparisons
+  (`GW001`), and the caller locals bound by a call, also in a multi-value assignment (§6). GW003 in a caller is not counted yet.
+- **Measured** in `CHANGELOG.md` ([Unreleased]).

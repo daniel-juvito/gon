@@ -49,6 +49,12 @@ type SourceResolver struct {
 	// Shadowing are the .gna locations whose presence for a served path is
 	// reported as GW005 (C5). They are asked whether a .gna exists, never read.
 	Shadowing []Locator
+	// Virtual holds .gon sources that exist only in memory, keyed by the cleaned
+	// absolute path the file would have (gon annotate, docs/rfc-ai-annotate.md
+	// §4.4). A virtual file is read in place of the file on disk of the same path,
+	// and is listed with the .gon files of its directory even when no such file
+	// exists. Nil reads the disk only.
+	Virtual map[string][]byte
 
 	ready   bool
 	root    string // main module root
@@ -155,6 +161,7 @@ func (s *SourceResolver) Resolve(importPath string) (*File, error) {
 		return nil, err
 	}
 	names, err := gonSources(dir)
+	names, err = s.withVirtual(dir, names, err)
 	if err == nil && s.members != nil {
 		if in, known := s.members(dir); known {
 			names = buildMembers(names, in)
@@ -164,7 +171,7 @@ func (s *SourceResolver) Resolve(importPath string) (*File, error) {
 		s.cache[importPath] = nil // no .gon: the .gna resolvers apply (C6b)
 		return nil, nil
 	}
-	f, err := deriveFile(importPath, names)
+	f, err := deriveFile(importPath, names, s.Virtual)
 	if err != nil {
 		e := &SourceError{ImportPath: importPath, Err: err}
 		s.errs[importPath] = e
@@ -197,6 +204,32 @@ func gonSources(dir string) ([]string, error) {
 	return names, nil
 }
 
+// withVirtual adds to names, the .gon files of dir on disk, the virtual .gon
+// files of dir (a .gon that is not on disk yet), sorted. A virtual file of dir
+// makes a directory that cannot be listed readable as its virtual files alone.
+func (s *SourceResolver) withVirtual(dir string, names []string, err error) ([]string, error) {
+	if len(s.Virtual) == 0 {
+		return names, err
+	}
+	seen := make(map[string]bool, len(names))
+	for _, n := range names {
+		seen[filepath.Clean(n)] = true
+	}
+	added := false
+	for p := range s.Virtual {
+		if filepath.Dir(p) != dir || seen[p] || strings.HasSuffix(p, "_test.gon") || !strings.HasSuffix(p, ".gon") {
+			continue
+		}
+		names = append(names, p)
+		added = true
+	}
+	if !added {
+		return names, err
+	}
+	sort.Strings(names)
+	return names, nil
+}
+
 // buildMembers keeps the .gon files whose <stem>.go is in the go command's
 // package (in): a .gon its build constraints or file name exclude is not read
 // for contracts, as its types are not used (§6).
@@ -214,7 +247,7 @@ func buildMembers(names []string, in map[string]bool) []string {
 // exported function, and every exported method, interface method and struct
 // field whatever the name of the type that holds it. Unexported members are not
 // derived.
-func deriveFile(importPath string, names []string) (*File, error) {
+func deriveFile(importPath string, names []string, virtual map[string][]byte) (*File, error) {
 	f := &File{
 		Schema:        1,
 		Package:       importPath,
@@ -232,9 +265,13 @@ func deriveFile(importPath string, names []string) (*File, error) {
 	structs := make(map[string]map[string]bool)
 	defined := make(map[string]ast.Expr)
 	for _, name := range names {
-		src, err := os.ReadFile(name)
-		if err != nil {
-			return nil, err
+		src, ok := virtual[filepath.Clean(name)]
+		if !ok {
+			var err error
+			src, err = os.ReadFile(name)
+			if err != nil {
+				return nil, err
+			}
 		}
 		r := preproc.Process(name, src)
 		fset := token.NewFileSet()
