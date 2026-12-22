@@ -93,6 +93,14 @@ type Checker struct {
 	// (function_values.gon), so that a type that mentions itself is built once.
 	fnContracts map[*ast.TypeSpec]*fnContract
 
+	// probe, when set, collects what gon annotate asks of the walk
+	// (annotate_probe.gon); probeFn is the key of the function declaration whose
+	// body is being walked ("" in a closure or a function annotate skips), and
+	// probeBoundBy the locals bound by a call, with the result key.
+	probe        *AnnotateProbe
+	probeFn      string
+	probeBoundBy map[types.Object]string
+
 	diagnostics []*Diagnostic
 }
 
@@ -389,6 +397,8 @@ func (c *Checker) checkFuncDecl(d *ast.FuncDecl) {
 	// a name-keyed table shared with other functions and methods.
 	c.currentFuncReturns = nonNilFlags(c, d.Type.Results)
 	c.currentFuncResultTypes = nil
+	prevProbeFn := c.probeFn
+	c.probeFn = c.probeFuncKey(d)
 	if c.info != nil && d.Name != nil {
 		if obj := c.info.Defs[d.Name]; obj != nil {
 			if fn, ok := obj.(*types.Func); ok {
@@ -441,6 +451,7 @@ func (c *Checker) checkFuncDecl(d *ast.FuncDecl) {
 	c.currentFuncReturns = prev
 	c.currentFuncResultTypes = prevTypes
 	c.currentFuncNamedBang = prevNamedBang
+	c.probeFn = prevProbeFn
 }
 
 // checkFuncLit checks a function literal as the function it is: its parameters
@@ -458,6 +469,8 @@ func (c *Checker) checkFuncLit(lit *ast.FuncLit) {
 	c.currentFuncNamedBang = c.firstNamedBangResult(lit.Type.Results)
 	c.currentFuncReturns = nonNilFlags(c, lit.Type.Results)
 	c.currentFuncResultTypes = nil
+	prevProbeFn := c.probeFn
+	c.probeFn = "" // a closure's returns are not its enclosing function's
 	if c.info != nil {
 		if tv, ok := c.info.Types[lit]; ok {
 			if sig, ok := tv.Type.(*types.Signature); ok {
@@ -495,6 +508,7 @@ func (c *Checker) checkFuncLit(lit *ast.FuncLit) {
 	c.currentFuncReturns = prev
 	c.currentFuncResultTypes = prevTypes
 	c.currentFuncNamedBang = prevNamedBang
+	c.probeFn = prevProbeFn
 }
 
 func (c *Checker) checkBlockScope(block *ast.BlockStmt) {
@@ -759,6 +773,7 @@ func (c *Checker) checkLocalVarDecl(d *ast.GenDecl) {
 }
 
 func (c *Checker) checkAssignStmt(assign *ast.AssignStmt) {
+	c.probeAssign(assign)
 	// `a, b = f()`: the results of one call flow into several slots, by position.
 	if len(assign.Rhs) == 1 && len(assign.Lhs) > 1 && assign.Tok != token.DEFINE {
 		if call, ok := unparenExpr(assign.Rhs[0]).(*ast.CallExpr); ok {
@@ -874,6 +889,7 @@ func (c *Checker) defineFromCallResults(assign *ast.AssignStmt) {
 }
 
 func (c *Checker) checkReturnStmt(ret *ast.ReturnStmt) {
+	c.probeReturn(ret)
 	// Rule C2: a bare return hands back a named `!T` result as it is, possibly still nil.
 	if len(ret.Results) == 0 && c.currentFuncNamedBang != "" {
 		c.addError(ret.Pos(), "GN002", fmt.Sprintf(
@@ -923,6 +939,7 @@ func (c *Checker) checkReturnStmt(ret *ast.ReturnStmt) {
 }
 
 func (c *Checker) checkCallExpr(call *ast.CallExpr) {
+	c.probeCall(call)
 	c.checkNewConstruction(call)
 	c.checkElementBuiltins(call)
 
@@ -970,6 +987,7 @@ func (c *Checker) checkCallExpr(call *ast.CallExpr) {
 }
 
 func (c *Checker) checkCompositeLit(lit *ast.CompositeLit) {
+	c.probeComposite(lit)
 	c.checkCompositeLitConstruction(lit)
 }
 

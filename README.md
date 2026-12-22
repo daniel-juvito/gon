@@ -125,6 +125,9 @@ gon fmt file.gon
 # optional: write x := (T)(e) where the checker keeps a local nilable (preview; --write applies)
 gon convert ./...
 
+# write the ! that gon proves in existing code (preview; --write applies; a .go gets a .gon)
+gon annotate ./...
+
 # emit clean Go
 gon transpile file.gon    # writes file.go
 
@@ -267,6 +270,7 @@ Tooling:
 - `gon fmt` — `go/format` on the clean form, then token-lockstep `!` re-insertion (v1.4.1; refuses rather than write a mis-aligned result)
 - `gon convert` — optional: rewrites `x := e` to `x := (T)(e)` where a use keeps an inferred local nilable (RFC Part B), so the source says what the checker infers; a preview by default, `--write` applies it, and nothing is written unless the package still gives the same diagnostics (`docs/rfc-part-b-binding-and-convert.md`, `docs/rfc-part-b-reassigned.md`)
 - `gon scan` — checks existing Go code read-only: the `.go` files of a directory (or `dir/...`, or a single `.go` file) as `gon check` would check them as `.gon`. A `.go` next to a `.gon` of the same name is the `.gon`'s output and is skipped (the `.gon` is checked), as are `*_test.go`, generated files, `testdata`, `vendor` and nested modules. Same output, `--json` (`source: "gon-check"`) and exit codes as `gon check`; nothing is written (`docs/rfc-gon-scan.md`)
+- `gon annotate` — writes the `!` that gon proves: on results, parameters and fields of `.gon` and plain `.go` files (what `gon scan` reads). A position is proposed when every operand that flows into it passes the checks of a `!` there, to a fixed point over the module, and kept only when the whole module, checked again with it, gives no new error. Parameters and fields that unchecked code could reach (exported outside `internal`/`main`, used as a function value, named by a test, tagged or zero-valued structs) are claims, listed and never written. The only edit is a `!` (removing it gives the original bytes); a preview by default, `--write` applies it, and a `.go` that gets a `!` gets a `.gon` of the same name; `--json` prints the report (`docs/rfc-ai-annotate.md`)
 - `gon lsp` — minimal stdio LSP (`initialize` / `didOpen` / `didChange` /
   diagnostics / `shutdown`); same checker pipeline as `gon check`
 
