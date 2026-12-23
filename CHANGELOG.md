@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.33.0] — 2026-12-23
 
 **Additive.** `docs/rfc-ai-annotate.md` (accepted 2026-12-21, with the owner's nine answers), AN0 to AN4: `gon annotate`, its deterministic layer and the protocol for an AI layer that stays outside gon. Nothing else changes: `gon check`, `gon vet`, `gon scan`, `gon convert`, `gon transpile`, `gon build` and `gon lsp` give the same output as before.
 
