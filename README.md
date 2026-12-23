@@ -125,7 +125,7 @@ gon fmt file.gon
 # optional: write x := (T)(e) where the checker keeps a local nilable (preview; --write applies)
 gon convert ./...
 
-# write the ! that gon proves in existing code (preview; --write applies; a .go gets a .gon)
+# write the ! that gon proves in existing code (preview; --write applies; a .go gets a .gon) (v1.33)
 gon annotate ./...
 gon annotate --facts ./... > facts.json              # for a model, an agent or a person
 gon annotate --suggestions suggestions.json ./...    # their suggestions, through the same gate
