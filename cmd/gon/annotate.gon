@@ -102,22 +102,40 @@ type annSite struct {
 	redundant int
 	// fixes are the diagnostics of the baseline that disappear with it.
 	fixes []string
+	// suggested is set when an outside suggestion names the site (AN3), with
+	// its evidence, which gon shows and never interprets.
+	suggested bool
+	evidence  string
 }
 
 type annOptions struct {
-	write bool
-	json  bool
+	write       bool
+	json        bool
+	facts       bool   // AN3: print the facts document a model reads
+	suggestions string // AN3: a file of outside suggestions to gate
 }
 
 func runAnnotate(args []string) int {
 	var opts annOptions
 	var ops []string
-	for _, a := range args {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
 		switch {
 		case a == "--write":
 			opts.write = true
 		case a == "--json":
 			opts.json = true
+		case a == "--facts":
+			opts.facts = true
+		case a == "--suggestions":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "gon: annotate: --suggestions needs a file")
+				return 2
+			}
+			i++
+			opts.suggestions = args[i]
+		case strings.HasPrefix(a, "--suggestions="):
+			opts.suggestions = strings.TrimPrefix(a, "--suggestions=")
 		case strings.HasPrefix(a, "-"):
 			fmt.Fprintf(os.Stderr, "gon: annotate: unknown flag %s\n", a)
 			return 2
@@ -129,11 +147,24 @@ func runAnnotate(args []string) int {
 		fmt.Fprintln(os.Stderr, "gon: annotate requires a directory, a pattern (dir/...) or a file (a preview is printed; --write applies it)")
 		return 2
 	}
+	if opts.facts && (opts.write || opts.json) {
+		fmt.Fprintln(os.Stderr, "gon: annotate: --facts prints the facts and writes nothing; it does not go with --write or --json")
+		return 2
+	}
+	var suggestions []annSuggestion
+	if opts.suggestions != "" {
+		var err error
+		suggestions, err = readSuggestions(opts.suggestions)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "gon: annotate: %v\n", err)
+			return 2
+		}
+	}
 	m, code := loadAnnModule(ops)
 	if m == nil {
 		return code
 	}
-	return annotateModule(m, opts)
+	return annotateModule(m, opts, suggestions)
 }
 
 // loadAnnModule reads the module the operands are in: every package of it (the
@@ -456,6 +487,8 @@ type annTables struct {
 	blame         map[string][]string
 	constructions map[string]string
 	nilCheckAt    map[string]string
+	nilChecks     map[string][]string
+	derefs        map[string]int
 }
 
 func mergeProbes(probes []*checker.AnnotateProbe) *annTables {
@@ -467,6 +500,8 @@ func mergeProbes(probes []*checker.AnnotateProbe) *annTables {
 		blame:         make(map[string][]string),
 		constructions: make(map[string]string),
 		nilCheckAt:    make(map[string]string),
+		nilChecks:     make(map[string][]string),
+		derefs:        make(map[string]int),
 	}
 	for _, p := range probes {
 		for k, u := range p.Uses {
@@ -498,6 +533,12 @@ func mergeProbes(probes []*checker.AnnotateProbe) *annTables {
 		}
 		for k, v := range p.NilCheckAt {
 			t.nilCheckAt[k] = v
+		}
+		for k, v := range p.NilChecks {
+			t.nilChecks[k] = append(t.nilChecks[k], v...)
+		}
+		for k, n := range p.Derefs {
+			t.derefs[k] += n
 		}
 	}
 	return t
@@ -738,7 +779,7 @@ func (m *annModule) attribute(d *annDiag, t *annTables, keyToSite map[string][]*
 	return byName
 }
 
-func annotateModule(m *annModule, opts annOptions) int {
+func annotateModule(m *annModule, opts annOptions, suggestions []annSuggestion) int {
 	log := func(msg string) {
 		if os.Getenv("GON_ANNOTATE_TRACE") != "" {
 			fmt.Fprintln(os.Stderr, "gon annotate: "+msg)
@@ -776,6 +817,8 @@ func annotateModule(m *annModule, opts annOptions) int {
 		return all[i].Offset < all[j].Offset
 	})
 
+	unmatched := m.matchSuggestions(all, suggestions)
+
 	// AN2 + AN4: the provable sites, to a fixed point.
 	active := make(map[string]*annSite)
 	propose := func(t *annTables) []*annSite {
@@ -809,10 +852,11 @@ func annotateModule(m *annModule, opts annOptions) int {
 	// checked on top of the proven set, never written.
 	var claims []*annSite
 	for _, s := range all {
-		if s.claim == "" || s.class != "unproven" {
+		if s.class != "unproven" || (s.claim == "" && !s.suggested) {
 			continue
 		}
-		if ok, _ := lastT.vouched(s); ok {
+		// A suggestion is gated whatever the probe says: the check decides (AN4).
+		if ok, _ := lastT.vouched(s); ok || s.suggested {
 			claims = append(claims, s)
 		} else {
 			s.reason = s.claim
@@ -839,6 +883,10 @@ func annotateModule(m *annModule, opts annOptions) int {
 			if withClaims[s.SiteKey()] == s {
 				s.class = "claim"
 				s.reason = s.claim
+				if s.reason == "" {
+					// A suggestion the module allows but AN2's rules do not derive.
+					s.reason = "suggested; AN2 does not derive it: " + s.reason2(lastT)
+				}
 			}
 		}
 		m.fixes(last, after, afterT, withClaims)
@@ -862,8 +910,15 @@ func annotateModule(m *annModule, opts annOptions) int {
 	}
 	sort.Strings(paths)
 
+	if opts.facts {
+		if err := writeAnnotateFacts(m, all, t0, rounds); err != nil {
+			fmt.Fprintf(os.Stderr, "gon: write json: %v\n", err)
+			return 3
+		}
+		return 0
+	}
 	if opts.json {
-		if err := writeAnnotateJSON(m, all, rounds, opts.write); err != nil {
+		if err := writeAnnotateJSON(m, all, unmatched, rounds, opts.write); err != nil {
 			fmt.Fprintf(os.Stderr, "gon: write json: %v\n", err)
 			return 3
 		}
@@ -874,6 +929,13 @@ func annotateModule(m *annModule, opts annOptions) int {
 		}
 	}
 	if !opts.json {
+		for _, u := range unmatched {
+			at := u.File
+			if u.Line > 0 {
+				at = fmt.Sprintf("%s:%d", u.File, u.Line)
+			}
+			fmt.Fprintf(os.Stderr, "%s: gon annotate: rejected suggestion %q: %s\n", at, u.Position, u.Reason)
+		}
 		m.report(all, rounds)
 	}
 	if opts.write && len(paths) > 0 {
@@ -964,6 +1026,9 @@ func (m *annModule) report(all []*annSite, rounds int) {
 		switch s.class {
 		case "claim":
 			msg := fmt.Sprintf("%s: gon annotate: claim, not written: %s %s: %s", m.sitePos(s), m.siteName(s), "!"+s.Type, s.reason)
+			if s.evidence != "" {
+				msg += " (suggested: " + s.evidence + ")"
+			}
 			if len(s.fixes) > 0 {
 				msg = fmt.Sprintf("%s: gon annotate: claim, not written, and it SILENCES %s: %s %s: %s", m.sitePos(s), strings.Join(s.fixes, "; "), m.siteName(s), "!"+s.Type, s.reason)
 			}
@@ -992,24 +1057,29 @@ type annJSONSite struct {
 	Reason    string   `json:"reason,omitempty"`
 	Redundant int      `json:"redundantNilChecks,omitempty"`
 	Fixes     []string `json:"removes,omitempty"`
+	Position  string   `json:"position"`
+	Suggested bool     `json:"suggested,omitempty"`
+	Evidence  string   `json:"evidence,omitempty"`
 }
 
 type annJSON struct {
-	Version int           `json:"version"`
-	Module  string        `json:"module"`
-	Checks  int           `json:"checks"`
-	Written bool          `json:"written"`
-	Sites   []annJSONSite `json:"sites"`
+	Version   int             `json:"version"`
+	Module    string          `json:"module"`
+	Checks    int             `json:"checks"`
+	Written   bool            `json:"written"`
+	Sites     []annJSONSite   `json:"sites"`
+	Unmatched []annSuggestion `json:"unmatchedSuggestions,omitempty"`
 }
 
-func writeAnnotateJSON(m *annModule, all []*annSite, rounds int, written bool) error {
-	out := annJSON{Version: 1, Module: m.rel(m.root), Checks: rounds, Written: written, Sites: []annJSONSite{}}
+func writeAnnotateJSON(m *annModule, all []*annSite, unmatched []annSuggestion, rounds int, written bool) error {
+	out := annJSON{Version: 1, Module: m.rel(m.root), Checks: rounds, Written: written, Sites: []annJSONSite{}, Unmatched: unmatched}
 	for _, s := range all {
 		line, col := s.file.origPos(s.Offset)
 		out.Sites = append(out.Sites, annJSONSite{
 			File: m.rel(s.file.path), Line: line, Column: col, Kind: s.Kind, Owner: s.Owner,
-			Names: s.Names, Index: s.Index, Type: s.Type, Class: s.class, Reason: s.reason,
+			Names: s.Names, Index: s.Index, Type: s.Type, Class: s.class, Reason: m.whyText(s.reason),
 			Redundant: s.redundant, Fixes: s.fixes,
+			Position: s.position(), Suggested: s.suggested, Evidence: s.evidence,
 		})
 	}
 	enc := json.NewEncoder(os.Stdout)

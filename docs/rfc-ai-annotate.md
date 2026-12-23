@@ -1,7 +1,7 @@
 # RFC: `gon annotate`, suggested `!` that gon proves, flags or rejects
 
 **Status: ACCEPTED as a design decision (2026-12-21, the owner), with the nine recommended answers of §8.** The acceptance is a design decision only: the
-implementation, the merge, a version and a release each need their own go-ahead. **Implemented (not released):** AN0, AN1, AN2 and AN4, with no AI (Q2); see §12. AN3 (`--facts`, `--suggestions`) is the next change. Written after the owner's question
+implementation, the merge, a version and a release each need their own go-ahead. **Implemented (not released):** AN0, AN1, AN2 and AN4, with no AI (Q2), then AN3 (`--facts`, `--suggestions`) as its own change; see §12. Written after the owner's question
 (2026-12-20: should gon have a tool that converts Go to Gon with AI help, and is it needed?).
 **Amends:** answer 5 of `docs/rfc-part-b-binding-and-convert.md` §8 ("no `!` is proposed for parameters, results or fields"), for a new command only; `gon convert` is unchanged.
 **Measured against:** gon v1.32.0 (`main` 40c8adf) and three public modules used by earlier RFCs: `gin-gonic/gin@c46982b`, `helm/helm@3d66be1`, `prometheus/client_golang@ed651d3`,
@@ -328,4 +328,7 @@ each with its own go-ahead; the version and the date of a release are the owner'
 - **Receivers** are not proposed: the checker does not check the receiver of a call against a `!` receiver, so it could only be a claim.
 - **Attribution** uses positions, not messages: the probe records where each operand of each position is (`Blame`), the constructions (`GN002`), the nil comparisons
   (`GW001`), and the caller locals bound by a call, also in a multi-value assignment (§6). GW003 in a caller is not counted yet.
+- **AN3.** `position` names are `result N of F`, `parameter NAME of F` (or `parameter N of F`) and `field S.NAME`; `--facts` gives the name to copy for every
+  position. A suggestion is gated with AN2's positions in the claims pass: proven if AN2 proves it, otherwise applied on top of the proven set like a claim. A suggestion
+  that names no position is reported and touches nothing. `line` in a suggestion is advisory.
 - **Measured** in `CHANGELOG.md` ([Unreleased]).
