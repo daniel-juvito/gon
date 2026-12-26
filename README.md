@@ -442,3 +442,7 @@ go vet ./...
 ```
 
 Module path: `github.com/daniel-juvito/gon`
+
+## License
+
+MIT. See [LICENSE](LICENSE).
